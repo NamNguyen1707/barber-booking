@@ -2,7 +2,7 @@ const { query } = require('../config/db');
 
 // Mọi số liệu tính theo ngày hẹn (NgayHen) trong khoảng [from, to]
 async function overview(from, to) {
-  const [trangThai, tong, topDichVu, theoNgay, theoTho] = await Promise.all([
+  const [trangThai, tong, cocBiGiu, topDichVu, theoNgay, theoTho] = await Promise.all([
     query(
       `SELECT TrangThaiLH AS TrangThai, COUNT(*) AS SoLuong
          FROM LICHHEN WHERE NgayHen BETWEEN ? AND ? GROUP BY TrangThaiLH`,
@@ -13,6 +13,12 @@ async function overview(from, to) {
               IFNULL(SUM(h.GiamGia), 0) AS TongGiamGia
          FROM HOADON h JOIN LICHHEN l ON l.MaLH = h.MaLH
         WHERE h.TrangThaiTT = 'DaThanhToan' AND l.NgayHen BETWEEN ? AND ?`,
+      [from, to]
+    ),
+    query(
+      `SELECT IFNULL(SUM(TienCoc), 0) AS TienCocBiGiu
+         FROM LICHHEN
+        WHERE TrangThaiCoc = 'MatCoc' AND NgayHen BETWEEN ? AND ?`,
       [from, to]
     ),
     query(
@@ -40,7 +46,7 @@ async function overview(from, to) {
       [from, to]
     ),
   ]);
-  return { trangThai, tong: tong[0], topDichVu, theoNgay, theoTho };
+  return { trangThai, tong: tong[0], cocBiGiu: cocBiGiu[0], topDichVu, theoNgay, theoTho };
 }
 
 module.exports = { overview };

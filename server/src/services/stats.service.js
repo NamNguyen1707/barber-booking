@@ -12,10 +12,15 @@ async function overview(q) {
   if (days > 366) throw new AppError('Khoảng thời gian tối đa 366 ngày', 400);
 
   const raw = await repo.overview(from, to);
+  const tongDoanhThu = Number(raw.tong?.TongTien) || 0;
+  const tienCocBiGiu = Number(raw.cocBiGiu?.TienCocBiGiu) || 0;
+
   return {
     khoang: { from, to },
     tongLichHen: raw.trangThai.reduce((s, r) => s + r.SoLuong, 0),
     theoTrangThai: Object.fromEntries(raw.trangThai.map((r) => [r.TrangThai, r.SoLuong])),
+    tongDoanhThu,
+    tienCocBiGiu,
     tongHoaDon: raw.tong.TongHoaDon,
     tongTien: raw.tong.TongTien,
     tongGiamGia: raw.tong.TongGiamGia,

@@ -1,9 +1,30 @@
-const service = require('../services/invoice.service');
+const invoiceService = require('../services/invoice.service');
 
-exports.list = async (req, res) => res.json(await service.list(req.query));
-exports.preview = async (req, res) => res.json(await service.preview(req.params.maLH));
-exports.getByBooking = async (req, res) => res.json(await service.getByBooking(req.params.maLH));
-exports.create = async (req, res) => {
-  const invoice = await service.create(req.user, req.body);
-  res.status(201).json({ message: 'Đã lập hóa đơn', invoice });
-};
+async function list(req, res, next) {
+  try {
+    const data = await invoiceService.list(req.query);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getByBooking(req, res, next) {
+  try {
+    const data = await invoiceService.getByBooking(req.params.maLH);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function create(req, res, next) {
+  try {
+    const data = await invoiceService.create(req.user, req.body);
+    res.status(201).json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { list, getByBooking, create };

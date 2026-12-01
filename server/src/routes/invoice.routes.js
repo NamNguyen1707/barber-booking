@@ -1,13 +1,11 @@
 const router = require('express').Router();
-const c = require('../controllers/invoice.controller');
+const ctrl = require('../controllers/invoice.controller');
 const { verifyToken, requireRole } = require('../middlewares/auth');
-const { ROLES } = require('../config/constants');
 
-router.use(verifyToken, requireRole(ROLES.LETAN, ROLES.QUANLY, ROLES.ADMIN));
+router.use(verifyToken, requireRole('QUANLY'));
 
-router.get('/', c.list);
-router.get('/preview/:maLH', c.preview);
-router.get('/booking/:maLH', c.getByBooking);
-router.post('/', c.create);
+router.get('/', ctrl.list);
+router.get('/booking/:maLH', ctrl.getByBooking);
+router.post('/', ctrl.create);
 
 module.exports = router;

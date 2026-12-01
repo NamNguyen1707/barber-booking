@@ -2,14 +2,14 @@ const { query } = require('../config/db');
 
 function listServices() {
   return query(
-    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut, MoTaDV, HinhAnhDV
+    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut
        FROM DICHVU WHERE TrangThaiDV = 1 ORDER BY MaDV`
   );
 }
 
 function listBarbers() {
   return query(
-    `SELECT t.MaTho, n.HoTen, t.ChuyenMon, t.SoNamKN, t.AnhDaiDien, t.GioiThieuNgan, t.DiemDanhGiaTB
+    `SELECT t.MaTho, n.HoTen, t.ChuyenMon, t.SoNamKN, t.AnhDaiDien
        FROM THOCATTOC t JOIN NGUOIDUNG n ON n.MaND = t.MaND
       WHERE t.TrangThaiLamViec = 'DANGLAMVIEC' AND n.TrangThai = 1
       ORDER BY t.MaTho`

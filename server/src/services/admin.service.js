@@ -5,7 +5,7 @@ const shift = require('./shift.service');
 const { str, parseId } = require('../utils/helpers');
 
 const LOAI_DV = ['CatGoi', 'UonToc', 'NhuomToc', 'Combo'];
-const TT_THO = ['DANGLAMVIEC', 'TAMNGHI', 'DANGHIVIEC'];
+const TT_THO = ['DANGLAMVIEC', 'DANGHIVIEC'];
 
 /* ---------- Dịch vụ ---------- */
 function validateService(d, isCreate) {
@@ -29,8 +29,6 @@ function validateService(d, isCreate) {
     if (!Number.isInteger(tl) || tl < 15) throw new AppError('Thời lượng phải là số nguyên >= 15 phút', 400);
     out.thoiLuongPhut = tl;
   }
-  if (d.moTa !== undefined) out.moTa = str(d.moTa);
-  if (d.hinhAnh !== undefined) out.hinhAnh = str(d.hinhAnh);
   return out;
 }
 
@@ -81,7 +79,7 @@ async function createBarber(body) {
 
   const hash = await bcrypt.hash(b.matKhau, 10);
   const maTho = await repo.createBarber(
-    { hoTen, soDienThoai: sdt, email, chuyenMon, soNamKN, gioiThieu: str(b.gioiThieu), anhDaiDien: str(b.anhDaiDien) },
+    { hoTen, soDienThoai: sdt, email, chuyenMon, soNamKN, anhDaiDien: str(b.anhDaiDien) },
     hash
   );
   // Sinh ca làm việc mặc định để khách đặt được ngay (RB04)
@@ -101,7 +99,6 @@ async function updateBarber(idRaw, body) {
     if (!Number.isInteger(d.soNamKN) || d.soNamKN < 0) throw new AppError('Số năm kinh nghiệm không hợp lệ', 400);
   }
   if (b.email !== undefined) d.email = str(b.email);
-  if (b.gioiThieu !== undefined) d.gioiThieu = str(b.gioiThieu);
   if (b.anhDaiDien !== undefined) d.anhDaiDien = str(b.anhDaiDien);
   await repo.updateBarber(id, d);
   return repo.getBarberById(id);

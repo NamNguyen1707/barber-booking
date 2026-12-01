@@ -3,14 +3,14 @@ const { query, withTransaction } = require('../config/db');
 /* ============ DỊCH VỤ ============ */
 function listServices() {
   return query(
-    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut, MoTaDV, HinhAnhDV, TrangThaiDV
+    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut, TrangThaiDV
        FROM DICHVU ORDER BY TrangThaiDV DESC, MaDV`
   );
 }
 
 async function getServiceById(id) {
   const rows = await query(
-    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut, MoTaDV, HinhAnhDV, TrangThaiDV
+    `SELECT MaDV, TenDV, LoaiDV, DonGia, ThoiLuongPhut, TrangThaiDV
        FROM DICHVU WHERE MaDV = ?`,
     [id]
   );
@@ -24,8 +24,8 @@ async function serviceNameExists(ten, exceptId = 0) {
 
 async function createService(d) {
   const r = await query(
-    `INSERT INTO DICHVU (TenDV, LoaiDV, DonGia, ThoiLuongPhut, MoTaDV, HinhAnhDV) VALUES (?, ?, ?, ?, ?, ?)`,
-    [d.tenDV, d.loaiDV, d.donGia, d.thoiLuongPhut, d.moTa ?? null, d.hinhAnh ?? null]
+    `INSERT INTO DICHVU (TenDV, LoaiDV, DonGia, ThoiLuongPhut) VALUES (?, ?, ?, ?)`,
+    [d.tenDV, d.loaiDV, d.donGia, d.thoiLuongPhut]
   );
   return r.insertId;
 }
@@ -34,10 +34,9 @@ async function updateService(id, d) {
   await query(
     `UPDATE DICHVU SET
        TenDV = IFNULL(?, TenDV), LoaiDV = IFNULL(?, LoaiDV), DonGia = IFNULL(?, DonGia),
-       ThoiLuongPhut = IFNULL(?, ThoiLuongPhut), MoTaDV = IFNULL(?, MoTaDV), HinhAnhDV = IFNULL(?, HinhAnhDV)
+       ThoiLuongPhut = IFNULL(?, ThoiLuongPhut)
      WHERE MaDV = ?`,
-    [d.tenDV ?? null, d.loaiDV ?? null, d.donGia ?? null, d.thoiLuongPhut ?? null,
-     d.moTa ?? null, d.hinhAnh ?? null, id]
+    [d.tenDV ?? null, d.loaiDV ?? null, d.donGia ?? null, d.thoiLuongPhut ?? null, id]
   );
 }
 
@@ -49,8 +48,7 @@ async function setServiceStatus(id, trangThai) {
 const BARBER_SELECT = `
   SELECT t.MaTho, t.MaND, n.HoTen, n.SoDienThoai, n.Email,
          n.TrangThai AS TaiKhoanHoatDong,
-         t.ChuyenMon, t.SoNamKN, t.GioiThieuNgan, t.AnhDaiDien,
-         t.DiemDanhGiaTB, t.TrangThaiLamViec
+         t.ChuyenMon, t.SoNamKN, t.AnhDaiDien, t.TrangThaiLamViec
     FROM THOCATTOC t JOIN NGUOIDUNG n ON n.MaND = t.MaND`;
 
 function listBarbers() {
@@ -80,8 +78,8 @@ function createBarber(d, passwordHash) {
       [d.hoTen, d.soDienThoai, d.email ?? null, passwordHash]
     );
     const [r2] = await conn.query(
-      `INSERT INTO THOCATTOC (MaND, ChuyenMon, SoNamKN, GioiThieuNgan, AnhDaiDien) VALUES (?, ?, ?, ?, ?)`,
-      [r1.insertId, d.chuyenMon, d.soNamKN, d.gioiThieu ?? null, d.anhDaiDien ?? null]
+      `INSERT INTO THOCATTOC (MaND, ChuyenMon, SoNamKN, AnhDaiDien) VALUES (?, ?, ?, ?)`,
+      [r1.insertId, d.chuyenMon, d.soNamKN, d.anhDaiDien ?? null]
     );
     return r2.insertId;
   });
@@ -98,9 +96,9 @@ function updateBarber(maTho, d) {
     await conn.query(
       `UPDATE THOCATTOC SET
          ChuyenMon = IFNULL(?, ChuyenMon), SoNamKN = IFNULL(?, SoNamKN),
-         GioiThieuNgan = IFNULL(?, GioiThieuNgan), AnhDaiDien = IFNULL(?, AnhDaiDien)
+         AnhDaiDien = IFNULL(?, AnhDaiDien)
        WHERE MaTho = ?`,
-      [d.chuyenMon ?? null, d.soNamKN ?? null, d.gioiThieu ?? null, d.anhDaiDien ?? null, maTho]
+      [d.chuyenMon ?? null, d.soNamKN ?? null, d.anhDaiDien ?? null, maTho]
     );
   });
 }

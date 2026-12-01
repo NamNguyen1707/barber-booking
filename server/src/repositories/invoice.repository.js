@@ -1,35 +1,58 @@
 const { query } = require('../config/db');
 
 const INVOICE_SELECT = `
-  SELECT h.MaHD, h.MaLH, h.NgayThanhToan, h.TongTienDV, h.GiamGia, h.ThanhTien,
-         h.PhuongThucTT, h.TrangThaiTT,
-         ntn.HoTen AS ThuNgan, ndk.HoTen AS KhachHang, ndk.SoDienThoai AS SDTKhach,
-         k.HangThanhVien, k.DiemTichLuy, ndt.HoTen AS ThoCatToc
-    FROM HOADON h
-    JOIN LICHHEN l ON l.MaLH = h.MaLH
-    JOIN KHACHHANG k ON k.MaKH = l.MaKH JOIN NGUOIDUNG ndk ON ndk.MaND = k.MaND
-    JOIN THOCATTOC t ON t.MaTho = l.MaTho JOIN NGUOIDUNG ndt ON ndt.MaND = t.MaND
-    JOIN NGUOIDUNG ntn ON ntn.MaND = h.NVThuNgan`;
+  SELECT
+    h.MaHD,
+    h.MaLH,
+    h.NVThuNgan,
+    ndNv.HoTen AS TenThuNgan,
+    h.NgayThanhToan,
+    h.TongTienDV,
+    h.GiamGia,
+    h.ThanhTien,
+    h.TienCocDaTru,
+    h.SoTienConLai,
+    h.PhuongThucTT,
+    h.TrangThaiTT,
+    ndKh.HoTen AS KhachHang,
+    ndKh.SoDienThoai AS SDTKhach,
+    ndTho.HoTen AS ThoCat,
+    DATE_FORMAT(l.NgayHen, '%Y-%m-%d') AS NgayHen,
+    TIME_FORMAT(l.GioBatDau, '%H:%i') AS GioBatDau
+  FROM HOADON h
+  JOIN LICHHEN l ON l.MaLH = h.MaLH
+  JOIN KHACHHANG kh ON kh.MaKH = l.MaKH
+  JOIN NGUOIDUNG ndKh ON ndKh.MaND = kh.MaND
+  JOIN THOCATTOC tho ON tho.MaTho = l.MaTho
+  JOIN NGUOIDUNG ndTho ON ndTho.MaND = tho.MaND
+  JOIN NGUOIDUNG ndNv ON ndNv.MaND = h.NVThuNgan
+`;
 
-// Thông tin lịch hẹn + tổng tiền dịch vụ để xem trước hóa đơn
 async function getBookingForInvoice(maLH) {
   const rows = await query(
-    `SELECT l.MaLH, l.TrangThaiLH, l.NgayHen, ndk.HoTen AS KhachHang, ndk.SoDienThoai AS SDTKhach,
-            k.HangThanhVien, k.DiemTichLuy,
-            (SELECT IFNULL(SUM(c.DonGiaApDung), 0) FROM CHITIET_LICHHEN c WHERE c.MaLH = l.MaLH) AS TongTienDV,
-            (SELECT GROUP_CONCAT(d.TenDV ORDER BY d.MaDV SEPARATOR ', ')
-               FROM CHITIET_LICHHEN c JOIN DICHVU d ON d.MaDV = c.MaDV WHERE c.MaLH = l.MaLH) AS DichVu,
-            EXISTS (SELECT 1 FROM HOADON h WHERE h.MaLH = l.MaLH) AS DaCoHoaDon
-       FROM LICHHEN l
-       JOIN KHACHHANG k ON k.MaKH = l.MaKH JOIN NGUOIDUNG ndk ON ndk.MaND = k.MaND
-      WHERE l.MaLH = ?`,
+    `
+    SELECT
+      l.MaLH,
+      l.TrangThaiLH,
+      l.TienCoc,
+      l.TrangThaiCoc,
+      kh.HangThanhVien,
+      ndKh.HoTen AS KhachHang,
+      ndKh.SoDienThoai AS SDTKhach,
+      (SELECT IFNULL(SUM(DonGiaApDung), 0) FROM CHITIET_LICHHEN WHERE MaLH = l.MaLH) AS TongTienDV,
+      EXISTS(SELECT 1 FROM HOADON WHERE MaLH = l.MaLH) AS DaCoHoaDon
+    FROM LICHHEN l
+    JOIN KHACHHANG kh ON kh.MaKH = l.MaKH
+    JOIN NGUOIDUNG ndKh ON ndKh.MaND = kh.MaND
+    WHERE l.MaLH = ?
+    `,
     [maLH]
   );
   return rows[0] || null;
 }
 
-async function createInvoice(maLH, maNV, phuongThuc) {
-  await query('CALL sp_LapHoaDon(?, ?, ?)', [maLH, maNV, phuongThuc]);
+async function createInvoice(maLH, nvThuNgan, phuongThuc) {
+  await query('CALL sp_LapHoaDon(?, ?, ?)', [maLH, nvThuNgan, phuongThuc]);
 }
 
 async function getInvoiceByBooking(maLH) {
@@ -40,13 +63,26 @@ async function getInvoiceByBooking(maLH) {
 async function listInvoices({ from, to }) {
   const where = [];
   const params = [];
-  if (from) { where.push('DATE(h.NgayThanhToan) >= ?'); params.push(from); }
-  if (to) { where.push('DATE(h.NgayThanhToan) <= ?'); params.push(to); }
+
+  if (from) {
+    where.push('DATE(h.NgayThanhToan) >= ?');
+    params.push(from);
+  }
+  if (to) {
+    where.push('DATE(h.NgayThanhToan) <= ?');
+    params.push(to);
+  }
+
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   return query(
-    `${INVOICE_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-      ORDER BY h.NgayThanhToan DESC, h.MaHD DESC LIMIT 200`,
+    `${INVOICE_SELECT} ${whereSql} ORDER BY h.NgayThanhToan DESC`,
     params
   );
 }
 
-module.exports = { getBookingForInvoice, createInvoice, getInvoiceByBooking, listInvoices };
+module.exports = {
+  getBookingForInvoice,
+  createInvoice,
+  getInvoiceByBooking,
+  listInvoices,
+};

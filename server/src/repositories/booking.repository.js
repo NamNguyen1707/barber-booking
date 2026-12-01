@@ -1,77 +1,113 @@
-const { query, getPool } = require('../config/db');
+const { getPool, query } = require('../config/db');
 
-// Cột dùng chung khi trả lịch hẹn ra ngoài (giờ dạng HH:MM)
-const BOOKING_COLUMNS = `
-  l.MaLH, l.MaKH, l.MaTho,
-  l.NgayHen,
-  TIME_FORMAT(l.GioBatDau, '%H:%i') AS GioBatDau,
-  TIME_FORMAT(l.GioKetThucDK, '%H:%i') AS GioKetThucDK,
-  l.TrangThaiLH, l.KenhDatLich, l.TongThoiLuong, l.TongTienTamTinh, l.GhiChuKhach,
-  ndt.HoTen AS ThoCatToc,
-  ndk.HoTen AS KhachHang, ndk.SoDienThoai AS SDTKhach, k.HangThanhVien,
-  (SELECT GROUP_CONCAT(d.TenDV ORDER BY d.MaDV SEPARATOR ', ')
-     FROM CHITIET_LICHHEN c JOIN DICHVU d ON d.MaDV = c.MaDV WHERE c.MaLH = l.MaLH) AS DichVu,
-  EXISTS (SELECT 1 FROM HOADON h WHERE h.MaLH = l.MaLH) AS CoHoaDon,
-  (l.TrangThaiLH IN ('ChoXacNhan','DaXacNhan')
-     AND NOW() <= DATE_SUB(TIMESTAMP(l.NgayHen, l.GioBatDau), INTERVAL 2 HOUR)) AS CoTheHuy`;
-
-const BOOKING_FROM = `
+const BOOKING_SELECT = `
+  SELECT
+    l.MaLH,
+    l.MaKH,
+    l.MaTho,
+    DATE_FORMAT(l.NgayHen, '%Y-%m-%d') AS NgayHen,
+    TIME_FORMAT(l.GioBatDau, '%H:%i') AS GioBatDau,
+    TIME_FORMAT(l.GioKetThucDK, '%H:%i') AS GioKetThucDK,
+    l.TongThoiLuong,
+    l.TongTienTamTinh,
+    l.TienCoc,
+    l.GhiChuKhach,
+    l.TrangThaiLH,
+    l.TrangThaiCoc,
+    l.NgayTaoLH,
+    ndKh.HoTen AS KhachHang,
+    ndKh.SoDienThoai AS SDTKhach,
+    ndTho.HoTen AS ThoCat,
+    (
+      SELECT GROUP_CONCAT(dv.TenDV ORDER BY ct.MaCTLH SEPARATOR ', ')
+      FROM CHITIET_LICHHEN ct
+      JOIN DICHVU dv ON dv.MaDV = ct.MaDV
+      WHERE ct.MaLH = l.MaLH
+    ) AS DichVu
   FROM LICHHEN l
-  JOIN KHACHHANG k ON k.MaKH = l.MaKH JOIN NGUOIDUNG ndk ON ndk.MaND = k.MaND
-  JOIN THOCATTOC t ON t.MaTho = l.MaTho JOIN NGUOIDUNG ndt ON ndt.MaND = t.MaND`;
+  JOIN KHACHHANG kh ON kh.MaKH = l.MaKH
+  JOIN NGUOIDUNG ndKh ON ndKh.MaND = kh.MaND
+  JOIN THOCATTOC tho ON tho.MaTho = l.MaTho
+  JOIN NGUOIDUNG ndTho ON ndTho.MaND = tho.MaND
+`;
 
-function normalize(row) {
-  return { ...row, CoHoaDon: !!row.CoHoaDon, CoTheHuy: !!row.CoTheHuy };
-}
-
-// Gọi sp_DatLich (mọi luật BR01, RB03, RB04, RB05 nằm trong trigger/procedure)
-async function createBooking({ maKH, maTho, date, time, dsDV, ghiChu, kenh = 'ONLINE' }) {
+async function createBooking({ maKH, maTho, date, time, dsDV, ghiChu }) {
   const conn = await getPool().getConnection();
   try {
-    await conn.query('CALL sp_DatLich(?, ?, ?, ?, ?, ?, ?, @maLH)',
-      [maKH, maTho, date, time, dsDV.join(','), kenh, ghiChu ?? null]);
-    const [rows] = await conn.query('SELECT @maLH AS maLH');
-    return rows[0].maLH;
+    await conn.query(
+      'CALL sp_DatLich(?, ?, ?, ?, ?, ?, @p_malh)',
+      [maKH, maTho, date, time, dsDV.join(','), ghiChu || null]
+    );
+    const [[row]] = await conn.query('SELECT @p_malh AS maLH');
+    return row.maLH;
   } finally {
     conn.release();
   }
 }
 
 async function getBookingById(maLH) {
-  const rows = await query(`SELECT ${BOOKING_COLUMNS} ${BOOKING_FROM} WHERE l.MaLH = ?`, [maLH]);
-  return rows[0] ? normalize(rows[0]) : null;
+  const rows = await query(`${BOOKING_SELECT} WHERE l.MaLH = ?`, [maLH]);
+  return rows[0] || null;
 }
 
 async function getBookingsByCustomer(maKH) {
-  const rows = await query(
-    `SELECT ${BOOKING_COLUMNS} ${BOOKING_FROM} WHERE l.MaKH = ? ORDER BY l.NgayHen DESC, l.GioBatDau DESC`,
+  return query(
+    `${BOOKING_SELECT} WHERE l.MaKH = ? ORDER BY l.NgayHen DESC, l.GioBatDau DESC`,
     [maKH]
   );
-  return rows.map(normalize);
+}
+
+async function listForStaff({ date, status, maTho, trangThaiCoc }) {
+  const where = [];
+  const params = [];
+
+  if (date) {
+    where.push('l.NgayHen = ?');
+    params.push(date);
+  }
+  if (status) {
+    where.push('l.TrangThaiLH = ?');
+    params.push(status);
+  }
+  if (maTho) {
+    where.push('l.MaTho = ?');
+    params.push(maTho);
+  }
+  if (trangThaiCoc) {
+    where.push('l.TrangThaiCoc = ?');
+    params.push(trangThaiCoc);
+  }
+
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  return query(
+    `${BOOKING_SELECT} ${whereSql} ORDER BY l.NgayHen ASC, l.GioBatDau ASC`,
+    params
+  );
 }
 
 async function cancelBooking(maLH, maKH) {
   await query('CALL sp_HuyLich(?, ?)', [maLH, maKH]);
 }
 
-// Dùng cho nhân viên: lọc theo ngày / trạng thái / thợ
-async function listForStaff({ date, status, maTho }) {
-  const where = [];
-  const params = [];
-  if (date) { where.push('l.NgayHen = ?'); params.push(date); }
-  if (status) { where.push('l.TrangThaiLH = ?'); params.push(status); }
-  if (maTho) { where.push('l.MaTho = ?'); params.push(maTho); }
-  const rows = await query(
-    `SELECT ${BOOKING_COLUMNS} ${BOOKING_FROM}
-      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-      ORDER BY l.NgayHen, l.GioBatDau`,
-    params
-  );
-  return rows.map(normalize);
+async function updateStatus(maLH, trangThai, trangThaiCoc = null) {
+  if (trangThaiCoc) {
+    await query(
+      'UPDATE LICHHEN SET TrangThaiLH = ?, TrangThaiCoc = ? WHERE MaLH = ?',
+      [trangThai, trangThaiCoc, maLH]
+    );
+  } else {
+    await query(
+      'UPDATE LICHHEN SET TrangThaiLH = ? WHERE MaLH = ?',
+      [trangThai, maLH]
+    );
+  }
 }
 
-async function updateStatus(maLH, trangThai) {
-  await query('UPDATE LICHHEN SET TrangThaiLH = ? WHERE MaLH = ?', [trangThai, maLH]);
-}
-
-module.exports = { createBooking, getBookingById, getBookingsByCustomer, cancelBooking, listForStaff, updateStatus };
+module.exports = {
+  createBooking,
+  getBookingById,
+  getBookingsByCustomer,
+  listForStaff,
+  cancelBooking,
+  updateStatus,
+};

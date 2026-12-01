@@ -2,7 +2,7 @@ const repo = require('../repositories/catalog.repository');
 const { AppError } = require('./app-error');
 const { parseId, parseDate, parseIdList, vnNow, addDays } = require('../utils/helpers');
 
-const STEP = 15;            // mỗi 15 phút một khung giờ
+const STEP = 30;            // mỗi 30 phút một khung giờ
 const OPEN = 8 * 60 + 30;   // 08:30
 const CLOSE = 22 * 60;      // 22:00
 const MIN_ADVANCE = 180;    // đặt trước tối thiểu 3 giờ
