@@ -1,0 +1,261 @@
+/* ==========================================================================
+   GENT CUT - HEADER & FOOTER CHUNG (TRANG CHỦ & ĐẶT LỊCH)
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(250, 248, 244, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #ebe5da;
+}
+
+.site-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-logo {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #8b6b1d;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 2.15rem;
+}
+
+.site-nav-link {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b453e;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.site-nav-link:hover,
+.site-nav-link.active {
+  color: #7a5a0f;
+}
+
+.site-nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: #7a5a0f;
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.site-auth-link {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5b534a;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.site-auth-link:hover {
+  color: #7a5a0f;
+}
+
+.site-user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.75rem;
+  color: #4b453e;
+}
+
+.site-user-name {
+  font-weight: 600;
+  color: #7a5a0f;
+}
+
+.site-text-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.72rem;
+  color: #787169;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.site-text-btn:hover {
+  color: #b91c1c;
+}
+
+.site-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #7a5a0f;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.7rem 1.35rem;
+  border-radius: 1px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.site-cta-btn:hover {
+  background-color: #62470a;
+}
+
+.site-mobile-toggle {
+  display: none;
+  background: none;
+  border: 1px solid #dfd9ce;
+  color: #2d2823;
+  padding: 0.35rem 0.65rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.site-mobile-menu {
+  display: none;
+  border-top: 1px solid #ebe5da;
+  background-color: #faf8f4;
+  padding: 1rem 1.5rem 1.25rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.site-mobile-link {
+  background: none;
+  border: none;
+  padding: 0.35rem 0;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #3f3a34;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-mobile-link.active {
+  color: #7a5a0f;
+  font-weight: 600;
+}
+
+.site-mobile-auth {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #ebe5da;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.site-footer {
+  border-top: 1px solid #e7e1d6;
+  background-color: #faf8f4;
+  padding: 1.85rem 2rem;
+}
+
+.site-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.site-footer-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #8b6b1d;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+  color: #8a837b;
+}
+
+.site-footer-copy {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: #8a837b;
+}
+
+@media (max-width: 900px) {
+  .site-nav,
+  .site-auth-link,
+  .site-user-info {
+    display: none;
+  }
+  .site-mobile-toggle {
+    display: inline-flex;
+  }
+  .site-mobile-menu {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header-inner {
+    padding: 0.85rem 1.25rem;
+  }
+  .site-cta-btn {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.625rem;
+  }
+  .site-footer-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+  }
+}

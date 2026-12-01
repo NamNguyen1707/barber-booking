@@ -4,8 +4,8 @@
   "main": "src/app.js",
   "scripts": {
     "dev": "nodemon src/app.js",
-    "start": "node src/app.js",
-    "db:init": "node scripts/init-db.js"
+    "start": "node src/app.js"
+   
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -1,5 +1,37 @@
-import BarberTable from './components/BarberTable';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import Home from './pages/Home';
+import Booking from './pages/Booking';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+function RequireAuth({ children }) {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+  return children;
+}
 
 export default function App() {
-  return <BarberTable />;
+  const { user } = useAuth();
+
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route
+        path="/booking"
+        element={
+          <RequireAuth>
+            <Booking />
+          </RequireAuth>
+        }
+      />
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }

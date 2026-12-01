@@ -1,0 +1,485 @@
+/* ==========================================================================
+   GENT CUT - HOME / INDEX PAGE
+   ========================================================================== */
+
+.home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #faf8f4;
+  color: #1d1915;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+.home-kicker {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8e877e;
+  margin-bottom: 1rem;
+}
+
+.home-photo-box {
+  background-color: #2b251e;
+  overflow: hidden;
+  position: relative;
+}
+
+.home-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   SECTION 1: HERO
+   ========================================================================== */
+.home-hero {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 4.25rem 2rem 5.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 3.5rem;
+  box-sizing: border-box;
+}
+
+.home-hero-content {
+  max-width: 470px;
+}
+
+.home-hero-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2.85rem, 4.4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #1d1915;
+  margin: 0 0 1.4rem 0;
+  letter-spacing: -0.015em;
+}
+
+.home-hero-title i {
+  font-style: italic;
+}
+
+.home-hero-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #6c655c;
+  margin: 0 0 2.15rem 0;
+  font-weight: 300;
+}
+
+.home-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.home-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #7a5a0f;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.85rem 1.75rem;
+  border-radius: 1px;
+  transition: background-color 0.2s ease;
+}
+
+.home-btn-primary:hover {
+  background-color: #62470a;
+}
+
+.home-btn-ghost {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2c2721;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.home-btn-ghost:hover {
+  color: #7a5a0f;
+}
+
+.home-hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 2.25rem;
+}
+
+.home-hero-main-frame {
+  width: 340px;
+  height: 410px;
+  box-shadow: 0 20px 44px rgba(29, 25, 21, 0.12);
+}
+
+.home-hero-overlay-frame {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 0;
+  width: 245px;
+  height: 175px;
+  border: 6px solid #faf8f4;
+  box-shadow: 0 14px 32px rgba(29, 25, 21, 0.16);
+}
+
+/* ==========================================================================
+   SECTION 2: ABOUT & CRAFT
+   ========================================================================== */
+.home-about {
+  background-color: #f2efe6;
+  border-top: 1px solid #e7e1d6;
+  border-bottom: 1px solid #e7e1d6;
+  padding: 5.5rem 2rem;
+}
+
+.home-about-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 4.5rem;
+}
+
+.home-about-collage {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.home-about-left-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-about-small-frame {
+  height: 195px;
+  width: 100%;
+}
+
+.home-quote-card {
+  background-color: #ffffff;
+  padding: 1.4rem 1.35rem;
+  border: 1px solid #ebe5da;
+  border-top: none;
+  flex: 1;
+}
+
+.home-quote-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0 0 0.45rem 0;
+}
+
+.home-quote-text {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #706960;
+  margin: 0;
+}
+
+.home-about-tall-frame {
+  min-height: 335px;
+  height: 100%;
+}
+
+.home-about-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 3vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.18;
+  color: #1d1915;
+  margin: 0 0 1.2rem 0;
+}
+
+.home-about-title i {
+  font-style: italic;
+}
+
+.home-about-desc {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #676057;
+  margin: 0 0 1.85rem 0;
+  font-weight: 300;
+}
+
+.home-about-list {
+  border-top: 1px solid #dcd5c7;
+  padding-top: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.home-about-item-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1d1915;
+  margin: 0 0 0.25rem 0;
+}
+
+.home-about-item-desc {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #706960;
+  margin: 0;
+}
+
+/* ==========================================================================
+   SECTION 3: FEATURED SERVICES
+   ========================================================================== */
+.home-services {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 5.5rem 2rem 4rem;
+  box-sizing: border-box;
+}
+
+.home-section-center-head {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.home-section-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 3.1vw, 2.6rem);
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0;
+}
+
+.home-section-heading i {
+  font-style: italic;
+}
+
+.home-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.home-service-card {
+  background-color: #ffffff;
+  border: 1px solid #ebe5da;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(29, 25, 21, 0.06);
+}
+
+.home-service-frame {
+  width: 100%;
+  height: 220px;
+  margin-bottom: 1.1rem;
+}
+
+.home-service-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.home-service-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0;
+}
+
+.home-service-price {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #8b6b1d;
+  white-space: nowrap;
+}
+
+.home-service-desc {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #706960;
+  margin: 0 0 1.25rem 0;
+  flex: 1;
+}
+
+.home-service-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 1px solid #e3ddd2;
+  background-color: #ffffff;
+  color: #2c2721;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.home-service-btn:hover {
+  background-color: #7a5a0f;
+  border-color: #7a5a0f;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SECTION 4: FEATURED ARTISANS / BARBERS
+   ========================================================================== */
+.home-barbers {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 2rem 5.5rem;
+  box-sizing: border-box;
+}
+
+.home-barbers-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 2rem 0;
+}
+
+.home-barbers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+}
+
+.home-barber-card {
+  background-color: #ffffff;
+  border: 1px solid #ebe5da;
+  padding: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.home-barber-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbb88a;
+}
+
+.home-barber-frame {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.home-barber-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0 0 0.25rem 0;
+}
+
+.home-barber-role {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8b6b1d;
+  margin: 0 0 0.55rem 0;
+}
+
+.home-barber-bio {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: #706960;
+  margin: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: 3rem 1.5rem 4rem;
+    gap: 2.5rem;
+  }
+  .home-hero-visual {
+    justify-content: center;
+  }
+  .home-about-inner {
+    grid-template-columns: 1fr;
+    gap: 2.75rem;
+  }
+  .home-services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .home-barbers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-hero-main-frame {
+    width: 82%;
+    height: 320px;
+  }
+  .home-hero-overlay-frame {
+    width: 170px;
+    height: 130px;
+    left: 0.5rem;
+  }
+  .home-about {
+    padding: 3.5rem 1.25rem;
+  }
+  .home-about-collage {
+    grid-template-columns: 1fr;
+  }
+  .home-about-tall-frame {
+    min-height: 240px;
+  }
+  .home-services {
+    padding: 3.5rem 1.25rem 2.5rem;
+  }
+  .home-services-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-barbers {
+    padding: 1.5rem 1.25rem 4rem;
+  }
+}

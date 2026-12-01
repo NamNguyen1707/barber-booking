@@ -1,0 +1,795 @@
+/* ==========================================================================
+   GENT CUT - BOOKING PAGE (ĐẶT LỊCH)
+   ========================================================================== */
+
+.bk-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #faf8f4;
+  color: #1d1915;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+.bk-main {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.75rem 2rem 5rem;
+  box-sizing: border-box;
+  flex: 1;
+}
+
+.bk-notice-banner {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #b58c28;
+  background-color: #fdf9ec;
+  color: #6f5411;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bk-retry-btn {
+  background: none;
+  border: 1px solid #cbb374;
+  color: #7a5a0f;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 1px;
+  white-space: nowrap;
+}
+
+.bk-retry-btn:hover {
+  background-color: #7a5a0f;
+  border-color: #7a5a0f;
+  color: #ffffff;
+}
+
+.bk-step-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 1.25rem 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.bk-step-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  color: #b58c28;
+  font-weight: 400;
+}
+
+.bk-sublabel {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8e877e;
+  margin: 0 0 0.75rem 0;
+}
+
+/* ==========================================================================
+   STEP 01: DỊCH VỤ (FULL WIDTH)
+   ========================================================================== */
+.bk-services-section {
+  margin-bottom: 3rem;
+}
+
+.bk-combo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.65rem;
+}
+
+.bk-combo-card {
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  padding: 1.15rem 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+}
+
+.bk-combo-card:hover {
+  border-color: #c7b483;
+}
+
+.bk-combo-card.selected {
+  border-color: #b58c28;
+  background-color: #fcf9ef;
+  box-shadow: 0 4px 16px rgba(181, 140, 40, 0.08);
+}
+
+.bk-combo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+}
+
+.bk-radio {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid #c5b489;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-combo-card.selected .bk-radio {
+  border-color: #b58c28;
+}
+
+.bk-radio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #b58c28;
+}
+
+.bk-combo-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1d1915;
+}
+
+.bk-popular-tag {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: #b58c28;
+  margin-left: 0.15rem;
+}
+
+.bk-combo-duration {
+  font-size: 0.72rem;
+  color: #8e877e;
+  margin-bottom: 0.4rem;
+}
+
+.bk-combo-desc {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #6b645b;
+  margin: 0 0 0.85rem 0;
+  flex: 1;
+}
+
+.bk-combo-price {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #a67c1e;
+}
+
+/* Dịch vụ thêm (2 cột) */
+.bk-addon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem 1rem;
+}
+
+.bk-addon-card {
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  padding: 0.9rem 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.bk-addon-card:hover {
+  border-color: #c7b483;
+}
+
+.bk-addon-card.selected {
+  border-color: #b58c28;
+  background-color: #fcf9ef;
+}
+
+.bk-checkbox {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #c5b489;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  color: #ffffff;
+  background-color: #ffffff;
+}
+
+.bk-addon-card.selected .bk-checkbox {
+  background-color: #b58c28;
+  border-color: #b58c28;
+}
+
+.bk-addon-name {
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin-bottom: 0.15rem;
+}
+
+.bk-addon-meta {
+  font-size: 0.72rem;
+  color: #8e877e;
+}
+
+/* ==========================================================================
+   LOWER 3-COLUMN LAYOUT: (02+03) | (04) | (SUMMARY)
+   ========================================================================== */
+.bk-lower-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 0.92fr;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+/* Step 02: Chọn thợ */
+.bk-barbers-block {
+  margin-bottom: 2.5rem;
+}
+
+.bk-barbers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 0.9rem;
+}
+
+.bk-barber-card {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.bk-barber-frame {
+  width: 100%;
+  aspect-ratio: 3 / 3.8;
+  background-color: #2b251e;
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c5a059;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.bk-barber-card:hover .bk-barber-frame {
+  border-color: #d4c08d;
+}
+
+.bk-barber-card.selected .bk-barber-frame {
+  border-color: #ffffff;
+  outline: 1.5px solid #b58c28;
+  box-shadow: 0 10px 22px rgba(29, 25, 21, 0.14);
+}
+
+.bk-barber-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bk-barber-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0 0 0.15rem 0;
+}
+
+.bk-barber-card.selected .bk-barber-name {
+  color: #a67c1e;
+  font-style: italic;
+}
+
+.bk-barber-role {
+  font-size: 0.575rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8e877e;
+  line-height: 1.35;
+}
+
+/* Step 03: Chọn ngày */
+.bk-calendar-card {
+  background-color: #ffffff;
+  border: 1px solid #ebe5da;
+  padding: 1.25rem;
+}
+
+.bk-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.bk-cal-month {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: #1d1915;
+}
+
+.bk-cal-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.bk-cal-nav-btn {
+  width: 26px;
+  height: 26px;
+  background: none;
+  border: none;
+  color: #5b534a;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.bk-cal-nav-btn:hover:not(:disabled) {
+  background-color: #f3efe6;
+  color: #1d1915;
+}
+
+.bk-cal-nav-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.bk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.bk-cal-weekday {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #9e978e;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.bk-cal-day {
+  height: 32px;
+  background: none;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: #2c2721;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: all 0.15s ease;
+}
+
+.bk-cal-day:hover:not(:disabled):not(.selected) {
+  background-color: #f4efe3;
+}
+
+.bk-cal-day.today:not(.selected) {
+  border-color: #b58c28;
+}
+
+.bk-cal-day.selected {
+  background-color: #b58c28;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bk-cal-day:disabled {
+  color: #cfc9bf;
+  cursor: not-allowed;
+}
+
+.bk-cal-hint {
+  font-size: 0.675rem;
+  color: #787169;
+  margin-top: 0.7rem;
+}
+
+/* Step 04: Chọn giờ */
+.bk-legend {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.bk-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.65rem;
+  color: #787169;
+}
+
+.bk-legend-box {
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.bk-legend-box.free {
+  background-color: #ffffff;
+  border: 1px solid #d5cec0;
+}
+
+.bk-legend-box.picked {
+  background-color: #b58c28;
+}
+
+.bk-legend-box.busy {
+  background-color: #ece8df;
+}
+
+.bk-slot-group {
+  margin-bottom: 1.45rem;
+}
+
+.bk-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.bk-slot-btn {
+  height: 44px;
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: #2c2721;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border-radius: 1px;
+}
+
+.bk-slot-btn:hover:not(:disabled):not(.selected) {
+  border-color: #b58c28;
+  color: #7a5a0f;
+}
+
+.bk-slot-btn.selected {
+  background-color: #b58c28;
+  border-color: #b58c28;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bk-slot-btn:disabled {
+  background-color: #ece8df;
+  border-color: #ece8df;
+  color: #b4ada2;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: TÓM TẮT LỊCH HẸN
+   ========================================================================== */
+.bk-summary-card {
+  position: sticky;
+  top: 5.5rem;
+  background-color: #ffffff;
+  border: 1px solid #ebe5da;
+  padding: 1.5rem;
+}
+
+.bk-summary-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f0ebe1;
+}
+
+.bk-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+}
+
+.bk-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.bk-summary-label {
+  color: #787169;
+}
+
+.bk-summary-val {
+  color: #1d1915;
+  font-weight: 500;
+  text-align: right;
+}
+
+.bk-summary-divider {
+  border: none;
+  border-top: 1px solid #f0ebe1;
+  margin: 0.9rem 0;
+}
+
+.bk-summary-datetime-label {
+  font-size: 0.65rem;
+  color: #8e877e;
+  margin-bottom: 0.25rem;
+}
+
+.bk-summary-datetime-val {
+  font-size: 0.78rem;
+  color: #1d1915;
+  line-height: 1.55;
+}
+
+.bk-summary-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.45rem;
+}
+
+.bk-summary-total-label {
+  font-size: 0.78rem;
+  color: #b58c28;
+}
+
+.bk-summary-total-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #b58c28;
+}
+
+.bk-deposit-text {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1d1915;
+  margin: 0 0 0.2rem 0;
+}
+
+.bk-remaining-text {
+  font-size: 0.7rem;
+  color: #787169;
+  margin: 0 0 1rem 0;
+}
+
+.bk-note-label {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8e877e;
+  margin-bottom: 0.4rem;
+}
+
+.bk-note-textarea {
+  width: 100%;
+  border: 1px solid #e3ddd2;
+  background-color: #ffffff;
+  padding: 0.65rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  color: #1d1915;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  border-radius: 1px;
+}
+
+.bk-note-textarea:focus {
+  border-color: #b58c28;
+}
+
+.bk-note-textarea::placeholder {
+  color: #a49d94;
+}
+
+.bk-policy {
+  margin: 0.85rem 0 1.15rem;
+  font-size: 0.675rem;
+  line-height: 1.5;
+  color: #787169;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bk-error-box {
+  background-color: #fef2f2;
+  border-left: 3px solid #dc2626;
+  color: #b91c1c;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.76rem;
+  margin-bottom: 0.9rem;
+}
+
+.bk-submit-btn {
+  width: 100%;
+  background-color: #b58c28;
+  color: #ffffff;
+  border: none;
+  padding: 0.9rem 1rem;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.bk-submit-btn:hover:not(:disabled) {
+  background-color: #97721a;
+}
+
+.bk-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   MODAL QR CỌC XÁC NHẬN
+   ========================================================================== */
+.bk-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(29, 25, 21, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.bk-modal-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  max-width: 440px;
+  width: 100%;
+  padding: 2rem;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.bk-modal-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 0.4rem 0;
+}
+
+.bk-modal-sub {
+  font-size: 0.8rem;
+  color: #787169;
+  margin: 0 0 1.25rem 0;
+}
+
+.bk-qr-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid #ebe5da;
+  background-color: #faf8f4;
+  margin-bottom: 1.25rem;
+}
+
+.bk-modal-details {
+  text-align: left;
+  font-size: 0.78rem;
+  background-color: #faf8f4;
+  border: 1px solid #ebe5da;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bk-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.bk-modal-secondary {
+  flex: 1;
+  border: 1px solid #dbd5c9;
+  background-color: #ffffff;
+  color: #2c2721;
+  padding: 0.75rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bk-modal-primary {
+  flex: 1;
+  border: none;
+  background-color: #7a5a0f;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .bk-lower-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bk-summary-card {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .bk-main {
+    padding: 2rem 1.25rem 4rem;
+  }
+  .bk-combo-grid,
+  .bk-addon-grid {
+    grid-template-columns: 1fr;
+  }
+  .bk-lower-grid {
+    grid-template-columns: 1fr;
+  }
+  .bk-barbers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,40 +1,3 @@
-// ==============================================================================
-// SERVER TỐI GIẢN (CHẠY ĐỂ GIỮ PORT CHO RENDER DEPLOY THÀNH CÔNG, KHÔNG CẦN DATABASE)
-// ==============================================================================
-const express = require('express');
-const cors = require('cors');
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-app.get('/', (req, res) => {
-  res.json({
-    status: 'OK',
-    database: 'connected',
-    message: 'database connected',
-  });
-});
-
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'OK',
-    database: 'connected',
-    message: 'database connected',
-  });
-});
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server chạy tại http://localhost:${PORT}`);
-});
-
-// ==============================================================================
-// DƯỚI ĐÂY LÀ TOÀN BỘ CODE BACKEND GỐC (KÈM KẾT NỐI MYSQL & ĐẦY ĐỦ ROUTES).
-// KHI CẦN KHÔI PHỤC: XÓA ĐOẠN SERVER TỐI GIẢN PHÍA TRÊN VÀ BỎ DẤU '/*' & '*/' DƯỚI ĐÂY.
-// ==============================================================================
-
-/*
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -76,4 +39,3 @@ app.listen(PORT, () => {
   genShifts();
   setInterval(genShifts, 6 * 60 * 60 * 1000);
 });
-*/

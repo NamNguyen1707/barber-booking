@@ -1,0 +1,350 @@
+/* ==========================================================================
+   GENT CUT - AUTHENTICATION PAGES (SIGN IN & CREATE ACCOUNT)
+   Vintage Editorial Luxury Barber split-screen layout
+   ========================================================================== */
+
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #faf8f4;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   LEFT COLUMN - BRANDING PANEL
+   ========================================================================== */
+.auth-brand-side {
+  width: 50%;
+  min-height: 100vh;
+  background: radial-gradient(circle at 25% 25%, #342e27 0%, #2b2620 55%, #231f1a 100%);
+  color: #ffffff;
+  padding: 3.5rem 4.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.auth-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  width: fit-content;
+  transition: opacity 0.2s ease;
+}
+
+.auth-brand-logo:hover {
+  opacity: 0.85;
+}
+
+.auth-brand-logo-text {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #b8933b;
+  text-transform: uppercase;
+}
+
+.auth-brand-main {
+  max-width: 400px;
+  margin: auto 0;
+  padding: 2rem 0;
+}
+
+.auth-brand-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 3.6vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.14;
+  color: #f9f7f2;
+  margin: 0 0 1.25rem 0;
+  letter-spacing: -0.01em;
+}
+
+.auth-brand-desc {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #a8a197;
+  margin: 0;
+  font-weight: 300;
+}
+
+.auth-brand-footer {
+  font-size: 0.6875rem;
+  color: #7a7369;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN - FORM PANEL
+   ========================================================================== */
+.auth-form-side {
+  width: 50%;
+  min-height: 100vh;
+  background-color: #faf8f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2.5rem;
+  box-sizing: border-box;
+}
+
+.auth-form-container {
+  width: 100%;
+  max-width: 390px;
+}
+
+.auth-form-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.35rem;
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 0.45rem 0;
+  letter-spacing: -0.01em;
+}
+
+.auth-form-subtitle {
+  font-size: 0.85rem;
+  color: #787169;
+  margin: 0 0 2.15rem 0;
+  font-weight: 400;
+}
+
+.auth-error-box {
+  background-color: #fef2f2;
+  border-left: 3px solid #dc2626;
+  color: #b91c1c;
+  padding: 0.75rem 1rem;
+  font-size: 0.825rem;
+  margin-bottom: 1.5rem;
+  border-radius: 2px;
+  line-height: 1.45;
+}
+
+.auth-field {
+  margin-bottom: 1.45rem;
+  position: relative;
+}
+
+.auth-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.auth-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: #8c857c;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.35rem;
+}
+
+.auth-field-header .auth-label {
+  margin-bottom: 0;
+}
+
+.auth-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #dfd9ce;
+  background: transparent;
+  padding: 0.45rem 0 0.6rem;
+  font-size: 0.925rem;
+  color: #1d1915;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.25s ease;
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+.auth-input:focus {
+  border-bottom-color: #7a5a0f;
+}
+
+.auth-input::placeholder {
+  color: #9e978e;
+  font-weight: 300;
+}
+
+.auth-password-toggle {
+  background: none;
+  border: none;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #8b6b1d;
+  cursor: pointer;
+  padding: 0;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+  font-family: inherit;
+}
+
+.auth-password-toggle:hover {
+  color: #5b450c;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  height: 46px;
+  background-color: #7a5a0f;
+  color: #ffffff;
+  border: none;
+  padding: 0 1.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, opacity 0.2s ease;
+  margin-top: 0.55rem;
+  border-radius: 1px;
+  font-family: inherit;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background-color: #63480a;
+}
+
+.auth-submit-btn:active:not(:disabled) {
+  background-color: #4f3907;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.3rem 0;
+  color: #9a938a;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e6e0d6;
+}
+
+.auth-divider::before {
+  margin-right: 1rem;
+}
+
+.auth-divider::after {
+  margin-left: 1rem;
+}
+
+.auth-google-btn {
+  width: 100%;
+  height: 46px;
+  background: #ffffff;
+  border: 1px solid #dbd5c9;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #29241f;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  border-radius: 1px;
+  font-family: inherit;
+}
+
+.auth-google-btn:hover:not(:disabled) {
+  background-color: #f6f3ed;
+  border-color: #c9c2b5;
+}
+
+.auth-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-switch-text {
+  text-align: center;
+  margin-top: 1.55rem;
+  font-size: 0.8125rem;
+  color: #787169;
+}
+
+.auth-switch-link {
+  color: #7a5a0f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  margin-left: 0.35rem;
+  transition: color 0.2s ease;
+}
+
+.auth-switch-link:hover {
+  color: #533c07;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .auth-brand-side {
+    padding: 3rem;
+  }
+  .auth-form-side {
+    padding: 2.5rem 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    flex-direction: column;
+  }
+
+  .auth-brand-side {
+    width: 100%;
+    min-height: auto;
+    padding: 2.25rem 1.5rem;
+  }
+
+  .auth-brand-main {
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .auth-brand-title {
+    font-size: 2.15rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .auth-brand-footer {
+    display: none;
+  }
+
+  .auth-form-side {
+    width: 100%;
+    min-height: auto;
+    padding: 2.5rem 1.5rem 3.5rem;
+  }
+
+  .auth-form-container {
+    max-width: 100%;
+  }
+}
