@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api, { errMsg } from '../api/client';
-import { useAuth } from '../context/AuthContext';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import {
@@ -13,106 +12,21 @@ import {
   vnToday,
   weekdayOf,
 } from '../utils/format';
+import { getServiceDescription } from '../utils/serviceDescriptions';
 import './Booking.css';
 
 const MAX_DAYS = 14;
 const DRAFT_KEY = 'gentcut_booking_draft';
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-// Dữ liệu xem trước nếu backend chưa chạy
-const PREVIEW_SERVICES = [
-  {
-    MaDV: 101,
-    TenDV: 'Regular',
-    LoaiDV: 'Combo',
-    DonGia: 150000,
-    ThoiLuongPhut: 40,
-    MoTaDV: 'Tư vấn, cắt, sấy, tạo kiểu',
-  },
-  {
-    MaDV: 102,
-    TenDV: 'Signature',
-    LoaiDV: 'Combo',
-    DonGia: 200000,
-    ThoiLuongPhut: 60,
-    MoTaDV: 'Tư vấn, cắt, sấy, tạo kiểu',
-    popular: true,
-  },
-  {
-    MaDV: 103,
-    TenDV: 'Ultimate',
-    LoaiDV: 'Combo',
-    DonGia: 250000,
-    ThoiLuongPhut: 90,
-    MoTaDV: 'Bao gồm cạo râu',
-  },
-  {
-    MaDV: 104,
-    TenDV: 'Uốn tóc nam',
-    LoaiDV: 'UonToc',
-    DonGia: 599000,
-    ThoiLuongPhut: 120,
-  },
-  {
-    MaDV: 105,
-    TenDV: 'Nhuộm tóc nam',
-    LoaiDV: 'NhuomToc',
-    DonGia: 599000,
-    ThoiLuongPhut: 120,
-  },
-  {
-    MaDV: 106,
-    TenDV: 'Cạo râu khăn nóng',
-    LoaiDV: 'CatGoi',
-    DonGia: 100000,
-    ThoiLuongPhut: 20,
-  },
-  {
-    MaDV: 107,
-    TenDV: 'Gội đầu dưỡng sinh',
-    LoaiDV: 'CatGoi',
-    DonGia: 90000,
-    ThoiLuongPhut: 30,
-  },
-];
-
-const PREVIEW_BARBERS = [
-  {
-    MaTho: 1,
-    HoTen: 'Julian Vance',
-    ChuyenMon: 'MASTER BARBER',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    MaTho: 2,
-    HoTen: 'Arthur Penhaligon',
-    ChuyenMon: 'SENIOR STYLIST',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    MaTho: 3,
-    HoTen: 'Elias Thorne',
-    ChuyenMon: 'TRADITIONALIST',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    MaTho: 4,
-    HoTen: 'Dang Chi Dung',
-    ChuyenMon: 'SENIOR STYLIST',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    MaTho: 5,
-    HoTen: 'Tran Dang Khoa',
-    ChuyenMon: 'MASTER BARBER',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    MaTho: 6,
-    HoTen: 'Tran Thanh Huy',
-    ChuyenMon: 'TRADITIONALIST',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=400&q=80',
-  },
+// Ảnh chân dung dự phòng khi trường AnhDaiDien từ DB chưa có file tĩnh tương ứng
+const BARBER_FALLBACK_PHOTOS = [
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=400&q=80',
 ];
 
 const BASELINE_SLOTS = (() => {
@@ -123,20 +37,22 @@ const BASELINE_SLOTS = (() => {
   return arr;
 })();
 
-const PREVIEW_AVAILABLE_SLOTS = new Set([
-  '10:00', '10:30', '11:00', '11:30',
-  '12:00', '12:30', '13:00', '13:30', '14:00', '16:00', '16:30', '17:00', '17:30',
-  '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00',
-]);
+const isSignatureService = (srv) =>
+  String(srv?.TenDV || '').trim().toLowerCase() === 'the signature';
 
-function formatDuration(minutes) {
-  const m = Number(minutes) || 0;
-  if (m >= 60) {
-    const h = Math.floor(m / 60);
-    const rem = m % 60;
-    return rem > 0 ? `${h} giờ ${rem} phút` : `${h} giờ`;
+function formatServiceMinutes(minutes) {
+  return `${Number(minutes) || 0} phút`;
+}
+
+function getInitialBookingDate(today, maxDate, draftDate) {
+  if (draftDate && draftDate >= today && draftDate <= maxDate) return draftDate;
+  const vnNow = new Date(Date.now() + 7 * 3600 * 1000);
+  const hhmm = vnNow.toISOString().slice(11, 16);
+  if (hhmm >= '19:00') {
+    const tomorrow = addDays(today, 1);
+    return tomorrow <= maxDate ? tomorrow : today;
   }
-  return `${m} phút`;
+  return today;
 }
 
 function readDraft() {
@@ -148,18 +64,27 @@ function readDraft() {
   }
 }
 
-function BarberPortrait({ barber }) {
-  const [broken, setBroken] = useState(!barber.AnhDaiDien);
+function BarberPortrait({ barber, fallbackIndex = 0 }) {
+  const fallbackUrl = BARBER_FALLBACK_PHOTOS[fallbackIndex % BARBER_FALLBACK_PHOTOS.length];
+  const [stage, setStage] = useState(barber?.AnhDaiDien ? 'primary' : 'fallback');
+
+  const src =
+    stage === 'primary' ? barber.AnhDaiDien : stage === 'fallback' ? fallbackUrl : '';
+
+  const handleImageError = () => {
+    setStage((prev) => (prev === 'primary' && fallbackUrl ? 'fallback' : 'initials'));
+  };
+
   return (
     <div className="bk-barber-frame">
-      {broken ? (
+      {stage === 'initials' || !src ? (
         <span>{getInitials(barber.HoTen)}</span>
       ) : (
         <img
-          src={barber.AnhDaiDien}
+          src={src}
           alt={barber.HoTen}
           className="bk-barber-img"
-          onError={() => setBroken(true)}
+          onError={handleImageError}
         />
       )}
     </div>
@@ -244,7 +169,6 @@ function BookingCalendar({ value, onChange, min, max }) {
 }
 
 export default function Booking() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -256,26 +180,28 @@ export default function Booking() {
   const paramBarber = Number(searchParams.get('barber')) || null;
 
   const [catalog, setCatalog] = useState({
-    services: PREVIEW_SERVICES,
-    barbers: PREVIEW_BARBERS,
-    isPreview: true,
+    services: [],
+    barbers: [],
     error: '',
     loaded: false,
   });
 
   const [selectedServices, setSelectedServices] = useState(() => {
     if (paramService) return [paramService];
-    if (initialDraft?.selectedServices?.length) return initialDraft.selectedServices;
-    return [102];
+    if (Array.isArray(initialDraft?.selectedServices) && initialDraft.selectedServices.length) {
+      return initialDraft.selectedServices;
+    }
+    if (Array.isArray(initialDraft?.services) && initialDraft.services.length) {
+      return initialDraft.services.map((s) => s.MaDV).filter(Boolean);
+    }
+    return [];
   });
   const [maTho, setMaTho] = useState(
-    () => paramBarber || initialDraft?.maTho || 2
+    () => paramBarber || initialDraft?.maTho || initialDraft?.barber?.MaTho || null
   );
-  const [date, setDate] = useState(() => {
-    const d = initialDraft?.date;
-    if (d && d >= today && d <= maxDate) return d;
-    return today;
-  });
+  const [date, setDate] = useState(() =>
+    getInitialBookingDate(today, maxDate, initialDraft?.date)
+  );
   const [time, setTime] = useState(() => initialDraft?.time || '');
   const [note, setNote] = useState(() => initialDraft?.note || '');
 
@@ -285,9 +211,7 @@ export default function Booking() {
     error: '',
   });
 
-  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [confirmedBooking, setConfirmedBooking] = useState(null);
 
   const syncCatalog = useMemo(
     () => (isCancelled = () => false) => {
@@ -298,9 +222,8 @@ export default function Booking() {
           const realBarbers = Array.isArray(brbRes.data) ? brbRes.data : [];
 
           setCatalog({
-            services: realServices.length > 0 ? realServices : PREVIEW_SERVICES,
-            barbers: realBarbers.length > 0 ? realBarbers : PREVIEW_BARBERS,
-            isPreview: realServices.length === 0 || realBarbers.length === 0,
+            services: realServices,
+            barbers: realBarbers,
             error: '',
             loaded: true,
           });
@@ -312,24 +235,31 @@ export default function Booking() {
               if (paramService && realServices.some((s) => s.MaDV === paramService)) {
                 return [paramService];
               }
-              const firstCombo = realServices.find((s) => s.LoaiDV === 'Combo') || realServices[0];
-              return firstCombo ? [firstCombo.MaDV] : [];
+              const defaultMain =
+                realServices.find((s) => isSignatureService(s)) ||
+                realServices.find((s) => s.LoaiDV === 'Combo') ||
+                realServices[0];
+              return defaultMain ? [defaultMain.MaDV] : [];
             });
+          } else {
+            setSelectedServices([]);
           }
+
           if (realBarbers.length > 0) {
             setMaTho((prev) => {
               if (realBarbers.some((b) => b.MaTho === prev)) return prev;
               if (paramBarber && realBarbers.some((b) => b.MaTho === paramBarber)) return paramBarber;
               return realBarbers[0].MaTho;
             });
+          } else {
+            setMaTho(null);
           }
         })
         .catch((e) => {
           if (isCancelled()) return;
           setCatalog({
-            services: PREVIEW_SERVICES,
-            barbers: PREVIEW_BARBERS,
-            isPreview: true,
+            services: [],
+            barbers: [],
             error: errMsg(e),
             loaded: true,
           });
@@ -338,7 +268,10 @@ export default function Booking() {
     [paramBarber, paramService]
   );
 
-  const loadCatalog = () => syncCatalog();
+  const loadCatalog = () => {
+    setCatalog((prev) => ({ ...prev, loaded: false, error: '' }));
+    syncCatalog();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -348,10 +281,16 @@ export default function Booking() {
     };
   }, [syncCatalog]);
 
-  const combos = useMemo(
+  const mainServices = useMemo(
     () => catalog.services.filter((s) => s.LoaiDV === 'Combo'),
     [catalog.services]
   );
+
+  const mainServiceIdSet = useMemo(
+    () => new Set(mainServices.map((s) => s.MaDV)),
+    [mainServices]
+  );
+
   const addons = useMemo(
     () => catalog.services.filter((s) => s.LoaiDV !== 'Combo'),
     [catalog.services]
@@ -372,7 +311,7 @@ export default function Booking() {
     [selectedServices]
   );
   const slotsQueryKey =
-    !catalog.isPreview && dvKey && maTho && date ? `${dvKey}|${maTho}|${date}` : '';
+    catalog.loaded && !catalog.error && dvKey && maTho && date ? `${dvKey}|${maTho}|${date}` : '';
 
   useEffect(() => {
     if (!slotsQueryKey) return undefined;
@@ -397,18 +336,14 @@ export default function Booking() {
 
   const slotsLoading = Boolean(slotsQueryKey) && slotsState.key !== slotsQueryKey;
 
-  const availableSlotSet = useMemo(() => {
-    if (catalog.isPreview) return PREVIEW_AVAILABLE_SLOTS;
-    return new Set(slotsState.available);
-  }, [catalog.isPreview, slotsState.available]);
+  const availableSlotSet = useMemo(() => new Set(slotsState.available), [slotsState.available]);
 
   const displayedSlots = useMemo(() => {
-    if (catalog.isPreview) return BASELINE_SLOTS;
     const baseSet = new Set(BASELINE_SLOTS);
-    const hasBaselineAvail = slotsState.available.some((t) => baseSet.has(t));
-    if (hasBaselineAvail || slotsState.available.length === 0) return BASELINE_SLOTS;
+    const hasExtra = slotsState.available.some((t) => !baseSet.has(t));
+    if (!hasExtra) return BASELINE_SLOTS;
     return Array.from(new Set([...BASELINE_SLOTS, ...slotsState.available])).sort();
-  }, [catalog.isPreview, slotsState.available]);
+  }, [slotsState.available]);
 
   const slotGroups = useMemo(() => {
     return [
@@ -418,12 +353,11 @@ export default function Booking() {
     ];
   }, [displayedSlots]);
 
-  const handleSelectCombo = (comboId) => {
-    const comboIds = new Set(combos.map((c) => c.MaDV));
+  const handleSelectMainService = (serviceId) => {
     setSelectedServices((prev) => {
-      const hasThis = prev.includes(comboId);
-      const withoutCombos = prev.filter((id) => !comboIds.has(id));
-      return hasThis ? withoutCombos : [comboId, ...withoutCombos];
+      const hasThis = prev.includes(serviceId);
+      const withoutMain = prev.filter((id) => !mainServiceIdSet.has(id));
+      return hasThis ? withoutMain : [serviceId, ...withoutMain];
     });
     setSubmitError('');
   };
@@ -447,7 +381,7 @@ export default function Booking() {
     setSubmitError('');
   };
 
-  const handleSubmitBooking = async () => {
+  const handleContinueToCheckout = () => {
     setSubmitError('');
 
     if (chosenServices.length === 0) {
@@ -467,52 +401,28 @@ export default function Booking() {
       return;
     }
 
-    if (!user) {
-      try {
-        sessionStorage.setItem(
-          DRAFT_KEY,
-          JSON.stringify({ selectedServices, maTho, date, time, note })
-        );
-      } catch {
-        // Bỏ qua nếu trình duyệt chặn sessionStorage
-      }
-      navigate('/login', { state: { from: { pathname: '/booking' } } });
-      return;
-    }
+    const bookingDraft = {
+      services: chosenServices,
+      barber: selectedBarber,
+      date,
+      time,
+      totalDuration: totalMin,
+      endTime: addMinutes(time, totalMin),
+      subtotal: totalMoney,
+      deposit: depositMoney,
+      remaining: remainingMoney,
+      note: note.trim(),
+      selectedServices,
+      maTho,
+    };
 
-    if (catalog.isPreview) {
-      setSubmitError('Không kết nối được máy chủ dữ liệu. Vui lòng khởi động backend để chốt lịch thật.');
-      return;
-    }
-
-    if (user.role !== 'KHACHHANG') {
-      setSubmitError('Chỉ tài khoản khách hàng mới có thể đặt lịch online.');
-      return;
-    }
-
-    setSubmitting(true);
     try {
-      const { data } = await api.post('/bookings', {
-        maTho,
-        ngay: date,
-        gio: time,
-        dichVu: selectedServices,
-        ghiChu: note.trim() || null,
-      });
-      sessionStorage.removeItem(DRAFT_KEY);
-      setConfirmedBooking(data);
-    } catch (err) {
-      setSubmitError(errMsg(err));
-    } finally {
-      setSubmitting(false);
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(bookingDraft));
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn sessionStorage
     }
-  };
 
-  const handleResetAfterConfirm = () => {
-    setConfirmedBooking(null);
-    setTime('');
-    setNote('');
-    loadCatalog();
+    navigate('/checkout', { state: bookingDraft });
   };
 
   return (
@@ -520,10 +430,10 @@ export default function Booking() {
       <SiteHeader />
 
       <main className="bk-main">
-        {catalog.loaded && catalog.isPreview && (
-          <div className="bk-notice-banner" role="status">
+        {catalog.loaded && catalog.error && (
+          <div className="bk-notice-banner" role="alert">
             <span>
-              Chưa kết nối được máy chủ dữ liệu ({catalog.error || 'backend chưa khởi động'}). Đang hiển thị giao diện xem trước.
+              Không thể kết nối máy chủ dữ liệu ({catalog.error}).
             </span>
             <button type="button" onClick={loadCatalog} className="bk-retry-btn">
               Thử kết nối lại
@@ -538,65 +448,94 @@ export default function Booking() {
             Chọn dịch vụ
           </h1>
 
-          {combos.length > 0 && (
+          {!catalog.loaded ? (
             <>
-              <span className="bk-sublabel">COMBO (CHỌN 1)</span>
-              <div className="bk-combo-grid">
-                {combos.map((srv, idx) => {
-                  const isSelected = selectedServices.includes(srv.MaDV);
-                  const isPopular = srv.popular || (combos.length === 1 && idx === 0) || idx === 1;
-                  return (
-                    <button
-                      key={srv.MaDV}
-                      type="button"
-                      onClick={() => handleSelectCombo(srv.MaDV)}
-                      className={`bk-combo-card ${isSelected ? 'selected' : ''}`}
-                    >
-                      <div className="bk-combo-head">
-                        <span className="bk-radio" aria-hidden="true">
-                          {isSelected && <span className="bk-radio-dot" />}
-                        </span>
-                        <span className="bk-combo-name">{srv.TenDV}</span>
-                        {isPopular && <span className="bk-popular-tag">Phổ biến</span>}
-                      </div>
-                      <span className="bk-combo-duration">{formatDuration(srv.ThoiLuongPhut)}</span>
-                      <p className="bk-combo-desc">
-                        {srv.MoTaDV || 'Tư vấn, cắt, sấy, tạo kiểu chuẩn mực'}
-                      </p>
-                      <span className="bk-combo-price">{fmtMoney(srv.DonGia)}</span>
-                    </button>
-                  );
-                })}
+              <span className="bk-sublabel">DỊCH VỤ CẮT TÓC CHÍNH (CHỌN 1)</span>
+              <div className="bk-combo-grid" aria-hidden="true">
+                {[1, 2, 3, 4].map((idx) => (
+                  <div key={idx} className="bk-skeleton bk-skeleton-combo" />
+                ))}
+              </div>
+              <span className="bk-sublabel">DỊCH VỤ THÊM (CHỌN NHIỀU)</span>
+              <div className="bk-addon-grid" aria-hidden="true">
+                {[1, 2, 3, 4].map((idx) => (
+                  <div key={idx} className="bk-skeleton bk-skeleton-addon" />
+                ))}
               </div>
             </>
-          )}
-
-          {addons.length > 0 && (
+          ) : catalog.error ? (
+            <div className="bk-state-box error">
+              Không tải được danh sách dịch vụ từ máy chủ. Vui lòng kiểm tra kết nối backend.
+            </div>
+          ) : catalog.services.length === 0 ? (
+            <div className="bk-state-box">Hiện chưa có dịch vụ nào khả dụng.</div>
+          ) : (
             <>
-              <span className="bk-sublabel">DỊCH VỤ THÊM</span>
-              <div className="bk-addon-grid">
-                {addons.map((srv) => {
-                  const isSelected = selectedServices.includes(srv.MaDV);
-                  return (
-                    <button
-                      key={srv.MaDV}
-                      type="button"
-                      onClick={() => handleToggleAddon(srv.MaDV)}
-                      className={`bk-addon-card ${isSelected ? 'selected' : ''}`}
-                    >
-                      <span className="bk-checkbox" aria-hidden="true">
-                        {isSelected ? '✓' : ''}
-                      </span>
-                      <div>
-                        <div className="bk-addon-name">{srv.TenDV}</div>
-                        <div className="bk-addon-meta">
-                          {formatDuration(srv.ThoiLuongPhut)} · {fmtMoney(srv.DonGia)}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              {mainServices.length > 0 && (
+                <>
+                  <span className="bk-sublabel">DỊCH VỤ CẮT TÓC CHÍNH (CHỌN 1)</span>
+                  <div className="bk-combo-grid">
+                    {mainServices.map((srv) => {
+                      const isSelected = selectedServices.includes(srv.MaDV);
+                      const isPopular = isSignatureService(srv);
+                      return (
+                        <button
+                          key={srv.MaDV}
+                          type="button"
+                          onClick={() => handleSelectMainService(srv.MaDV)}
+                          className={`bk-combo-card ${isSelected ? 'selected' : ''}`}
+                        >
+                          <div className="bk-combo-head">
+                            <span className="bk-radio" aria-hidden="true">
+                              {isSelected && <span className="bk-radio-dot" />}
+                            </span>
+                            <span className="bk-combo-name">{srv.TenDV}</span>
+                            {isPopular && <span className="bk-popular-tag">Phổ biến</span>}
+                          </div>
+                          <span className="bk-combo-duration">
+                            {formatServiceMinutes(srv.ThoiLuongPhut)}
+                          </span>
+                          <p className="bk-combo-desc">{getServiceDescription(srv)}</p>
+                          <span className="bk-combo-price">{fmtMoney(srv.DonGia)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {addons.length > 0 && (
+                <>
+                  <span className="bk-sublabel">DỊCH VỤ THÊM (CHỌN NHIỀU)</span>
+                  <div className="bk-addon-grid">
+                    {addons.map((srv) => {
+                      const isSelected = selectedServices.includes(srv.MaDV);
+                      return (
+                        <button
+                          key={srv.MaDV}
+                          type="button"
+                          onClick={() => handleToggleAddon(srv.MaDV)}
+                          className={`bk-addon-card ${isSelected ? 'selected' : ''}`}
+                        >
+                          <span className="bk-checkbox" aria-hidden="true">
+                            {isSelected ? '✓' : ''}
+                          </span>
+                          <div className="bk-addon-body">
+                            <div className="bk-addon-head">
+                              <span className="bk-addon-name">{srv.TenDV}</span>
+                              <span className="bk-addon-price">{fmtMoney(srv.DonGia)}</span>
+                            </div>
+                            <span className="bk-addon-duration">
+                              {formatServiceMinutes(srv.ThoiLuongPhut)}
+                            </span>
+                            <p className="bk-addon-desc">{getServiceDescription(srv)}</p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </>
           )}
         </section>
@@ -611,23 +550,43 @@ export default function Booking() {
                 Chọn thợ
               </h2>
 
-              <div className="bk-barbers-grid">
-                {catalog.barbers.map((b) => {
-                  const isSelected = b.MaTho === maTho;
-                  return (
-                    <button
-                      key={b.MaTho}
-                      type="button"
-                      onClick={() => handleSelectBarber(b.MaTho)}
-                      className={`bk-barber-card ${isSelected ? 'selected' : ''}`}
-                    >
-                      <BarberPortrait barber={b} />
-                      <div className="bk-barber-name">{b.HoTen}</div>
-                      <div className="bk-barber-role">{b.ChuyenMon || 'MASTER BARBER'}</div>
-                    </button>
-                  );
-                })}
-              </div>
+              {!catalog.loaded ? (
+                <div className="bk-barbers-grid" aria-hidden="true">
+                  {[1, 2, 3, 4, 5, 6].map((idx) => (
+                    <div key={idx}>
+                      <div className="bk-skeleton bk-skeleton-barber-frame" />
+                      <div className="bk-skeleton bk-skeleton-line" />
+                      <div className="bk-skeleton bk-skeleton-line short" />
+                    </div>
+                  ))}
+                </div>
+              ) : catalog.error ? (
+                <div className="bk-state-box error">Không tải được danh sách thợ.</div>
+              ) : catalog.barbers.length === 0 ? (
+                <div className="bk-state-box">Hiện chưa có thợ cắt tóc khả dụng.</div>
+              ) : (
+                <div className="bk-barbers-grid">
+                  {catalog.barbers.map((b, idx) => {
+                    const isSelected = b.MaTho === maTho;
+                    return (
+                      <button
+                        key={b.MaTho}
+                        type="button"
+                        onClick={() => handleSelectBarber(b.MaTho)}
+                        className={`bk-barber-card ${isSelected ? 'selected' : ''}`}
+                      >
+                        <BarberPortrait
+                          key={`${b.MaTho}-${b.AnhDaiDien || ''}`}
+                          barber={b}
+                          fallbackIndex={idx}
+                        />
+                        <div className="bk-barber-name">{b.HoTen}</div>
+                        <div className="bk-barber-role">{b.ChuyenMon || 'MASTER BARBER'}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </section>
 
             <section>
@@ -668,36 +627,60 @@ export default function Booking() {
               </span>
             </div>
 
-            {slotsLoading ? (
-              <p style={{ fontSize: '0.8rem', color: '#787169' }}>Đang kiểm tra khung giờ trống...</p>
+            {!catalog.loaded || slotsLoading ? (
+              <div className="bk-state-box">Đang kiểm tra khung giờ trống...</div>
+            ) : catalog.error ? (
+              <div className="bk-state-box error">
+                Không thể kiểm tra khung giờ khi chưa kết nối được hệ thống.
+              </div>
+            ) : !slotsQueryKey ? (
+              <div className="bk-state-box">
+                Vui lòng chọn ít nhất một dịch vụ và thợ cắt tóc để xem khung giờ trống.
+              </div>
             ) : slotsState.error ? (
               <div className="bk-error-box">{slotsState.error}</div>
             ) : (
-              slotGroups.map((group) => (
-                <div key={group.label} className="bk-slot-group">
-                  <span className="bk-sublabel">{group.label}</span>
-                  <div className="bk-slot-grid">
-                    {group.slots.map((slot) => {
-                      const isAvailable = availableSlotSet.has(slot);
-                      const isSelected = time === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          disabled={!isAvailable}
-                          onClick={() => {
-                            setTime(slot);
-                            setSubmitError('');
-                          }}
-                          className={`bk-slot-btn ${isSelected ? 'selected' : ''}`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
+              <>
+                {slotsState.available.length === 0 && (
+                  <div className="bk-empty-slots-hint">
+                    <span>Ngày này không còn khung giờ trống phù hợp.</span>
+                    {date === today && addDays(today, 1) <= maxDate && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectDate(addDays(today, 1))}
+                        className="bk-retry-btn"
+                      >
+                        Chọn ngày mai
+                      </button>
+                    )}
                   </div>
-                </div>
-              ))
+                )}
+                {slotGroups.map((group) => (
+                  <div key={group.label} className="bk-slot-group">
+                    <span className="bk-sublabel">{group.label}</span>
+                    <div className="bk-slot-grid">
+                      {group.slots.map((slot) => {
+                        const isAvailable = availableSlotSet.has(slot);
+                        const isSelected = time === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={!isAvailable}
+                            onClick={() => {
+                              setTime(slot);
+                              setSubmitError('');
+                            }}
+                            className={`bk-slot-btn ${isSelected ? 'selected' : ''}`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </>
             )}
           </section>
 
@@ -794,92 +777,16 @@ export default function Booking() {
 
             <button
               type="button"
-              onClick={handleSubmitBooking}
-              disabled={submitting}
+              onClick={handleContinueToCheckout}
               className="bk-submit-btn"
             >
-              {submitting ? 'ĐANG XỬ LÝ...' : 'CHỐT LỊCH VÀ NHẬN MÃ QR CỌC'}
+              TIẾP TỤC XÁC NHẬN
             </button>
           </aside>
         </div>
       </main>
 
       <SiteFooter />
-
-      {/* ================= MODAL MÃ QR TIỀN CỌC ================= */}
-      {confirmedBooking && (
-        <div className="bk-modal-backdrop" role="dialog" aria-modal="true">
-          <div className="bk-modal-card">
-            <h3 className="bk-modal-title">Đặt lịch thành công</h3>
-            <p className="bk-modal-sub">
-              Quét mã QR bên dưới để thanh toán tiền cọc giữ chỗ 30%.
-            </p>
-
-            <div className="bk-qr-box">
-              {confirmedBooking.qr?.soTaiKhoan ? (
-                <img
-                  src={confirmedBooking.qr.url}
-                  alt="Mã QR chuyển khoản tiền cọc"
-                  style={{ width: '100%', maxWidth: 240 }}
-                />
-              ) : (
-                <p style={{ fontSize: '0.8rem', color: '#787169', margin: 0 }}>
-                  Tiệm chưa cấu hình tài khoản nhận cọc, vui lòng liên hệ tiệm.
-                </p>
-              )}
-              <span style={{ fontSize: '0.72rem', marginTop: '0.5rem', color: '#7a5a0f', fontWeight: 600 }}>
-                Nội dung CK: {confirmedBooking.qr?.noiDung}
-              </span>
-            </div>
-
-            <div className="bk-modal-details">
-              <div className="bk-summary-row">
-                <span className="bk-summary-label">Mã lịch hẹn</span>
-                <span className="bk-summary-val">#{confirmedBooking.MaLH}</span>
-              </div>
-              <div className="bk-summary-row">
-                <span className="bk-summary-label">Thợ phụ trách</span>
-                <span className="bk-summary-val">{confirmedBooking.ThoCat}</span>
-              </div>
-              <div className="bk-summary-row">
-                <span className="bk-summary-label">Thời gian</span>
-                <span className="bk-summary-val">
-                  {fmtDate(confirmedBooking.NgayHen)} · {confirmedBooking.GioBatDau} – {confirmedBooking.GioKetThucDK}
-                </span>
-              </div>
-              <div className="bk-summary-row">
-                <span className="bk-summary-label">Giữ chỗ đến</span>
-                <span className="bk-summary-val">{confirmedBooking.hanGiuCho}</span>
-              </div>
-              <div className="bk-summary-row">
-                <span className="bk-summary-label">Số tiền cọc (30%)</span>
-                <span className="bk-summary-val" style={{ color: '#a67c1e', fontWeight: 700 }}>
-                  {fmtMoney(confirmedBooking.tienCoc)}
-                </span>
-              </div>
-            </div>
-
-            {confirmedBooking.luuY && (
-              <p style={{ fontSize: '0.75rem', marginTop: '0.75rem' }}>
-                {confirmedBooking.luuY}
-              </p>
-            )}
-
-            <div className="bk-modal-actions">
-              <Link to="/" className="bk-modal-secondary">
-                Về trang chủ
-              </Link>
-              <button
-                type="button"
-                onClick={handleResetAfterConfirm}
-                className="bk-modal-primary"
-              >
-                Đặt lịch khác
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

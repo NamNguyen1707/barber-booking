@@ -88,9 +88,9 @@
 
 .bk-combo-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.75rem;
 }
 
 .bk-combo-card {
@@ -189,10 +189,10 @@
   text-align: left;
   background-color: #ffffff;
   border: 1px solid #e7e1d6;
-  padding: 0.9rem 1.15rem;
+  padding: 1rem 1.2rem;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.85rem;
   transition: all 0.2s ease;
   font-family: inherit;
@@ -205,11 +205,13 @@
 .bk-addon-card.selected {
   border-color: #b58c28;
   background-color: #fcf9ef;
+  box-shadow: 0 4px 14px rgba(181, 140, 40, 0.07);
 }
 
 .bk-checkbox {
   width: 15px;
   height: 15px;
+  margin-top: 3px;
   border: 1.5px solid #c5b489;
   border-radius: 2px;
   display: inline-flex;
@@ -226,16 +228,46 @@
   border-color: #b58c28;
 }
 
-.bk-addon-name {
-  font-size: 0.825rem;
-  font-weight: 500;
-  color: #1d1915;
-  margin-bottom: 0.15rem;
+.bk-addon-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.bk-addon-meta {
+.bk-addon-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.bk-addon-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #1d1915;
+}
+
+.bk-addon-price {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #a67c1e;
+  white-space: nowrap;
+}
+
+.bk-addon-duration {
   font-size: 0.72rem;
   color: #8e877e;
+  margin-bottom: 0.35rem;
+}
+
+.bk-addon-desc {
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: #6b645b;
+  margin: 0;
 }
 
 /* ==========================================================================
@@ -328,6 +360,7 @@
   background-color: #ffffff;
   border: 1px solid #ebe5da;
   padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(29, 25, 21, 0.04);
 }
 
 .bk-cal-header {
@@ -512,6 +545,7 @@
   background-color: #ffffff;
   border: 1px solid #ebe5da;
   padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(29, 25, 21, 0.04);
 }
 
 .bk-summary-title {
@@ -673,96 +707,77 @@
   cursor: not-allowed;
 }
 
-/* ==========================================================================
-   MODAL QR CỌC XÁC NHẬN
-   ========================================================================== */
-.bk-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background-color: rgba(29, 25, 21, 0.55);
+.bk-empty-slots-hint {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
-}
-
-.bk-modal-card {
-  background-color: #ffffff;
-  border: 1px solid #e7e1d6;
-  max-width: 440px;
-  width: 100%;
-  padding: 2rem;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
-  text-align: center;
-}
-
-.bk-modal-title {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.6rem;
-  font-weight: 400;
-  color: #1d1915;
-  margin: 0 0 0.4rem 0;
-}
-
-.bk-modal-sub {
-  font-size: 0.8rem;
-  color: #787169;
-  margin: 0 0 1.25rem 0;
-}
-
-.bk-qr-box {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1rem;
-  border: 1px solid #ebe5da;
-  background-color: #faf8f4;
-  margin-bottom: 1.25rem;
-}
-
-.bk-modal-details {
-  text-align: left;
-  font-size: 0.78rem;
-  background-color: #faf8f4;
-  border: 1px solid #ebe5da;
-  padding: 0.9rem 1rem;
-  margin-bottom: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.bk-modal-actions {
-  display: flex;
+  justify-content: space-between;
   gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1rem;
+  background-color: #fdf9ec;
+  border-left: 3px solid #b58c28;
+  font-size: 0.75rem;
+  color: #6f5411;
 }
 
-.bk-modal-secondary {
-  flex: 1;
-  border: 1px solid #dbd5c9;
+.bk-state-box {
   background-color: #ffffff;
-  color: #2c2721;
-  padding: 0.75rem 1rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
+  border: 1px dashed #d8cfc3;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  color: #787169;
+  font-size: 0.8rem;
+  border-radius: 2px;
 }
 
-.bk-modal-primary {
-  flex: 1;
+.bk-state-box.error {
+  border-style: solid;
+  border-color: #e6c6c6;
+  background-color: #fef6f6;
+  color: #9f2c2c;
+}
+
+/* Skeleton loading placeholders */
+@keyframes bkShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.bk-skeleton {
+  background: linear-gradient(90deg, #f2ede4 25%, #faf7f2 50%, #f2ede4 75%);
+  background-size: 200% 100%;
+  animation: bkShimmer 1.4s ease-in-out infinite;
+  border: 1px solid #ebe5da;
+  border-radius: 1px;
+}
+
+.bk-skeleton-combo {
+  height: 146px;
+}
+
+.bk-skeleton-addon {
+  height: 108px;
+}
+
+.bk-skeleton-barber-frame {
+  width: 100%;
+  aspect-ratio: 3 / 3.8;
+  margin-bottom: 0.55rem;
+}
+
+.bk-skeleton-line {
+  height: 12px;
+  margin-bottom: 0.35rem;
   border: none;
-  background-color: #7a5a0f;
-  color: #ffffff;
-  padding: 0.75rem 1rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
+}
+
+.bk-skeleton-line.short {
+  width: 65%;
+  height: 9px;
 }
 
 /* ==========================================================================

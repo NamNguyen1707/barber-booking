@@ -1,0 +1,662 @@
+/* ==========================================================================
+   GENT CUT - CHECKOUT PAGE (/checkout)
+   Palette: nền kem #FAF8F5, thẻ #FFFFFF, khối khách #F3EFE9,
+            lưu ý #F6EEDB, nhấn nâu ấm #8B5E3C, chữ nâu đậm #2C241E
+   ========================================================================== */
+
+.co-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #faf8f5;
+  color: #2c241e;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+.co-main {
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.25rem 2rem 5rem;
+  box-sizing: border-box;
+  flex: 1;
+}
+
+.co-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #8b5e3c;
+  text-decoration: none;
+  margin-bottom: 1.15rem;
+  transition: opacity 0.2s ease;
+}
+
+.co-back-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.co-page-header {
+  margin-bottom: 2rem;
+}
+
+.co-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 3.2vw, 2.55rem);
+  font-weight: 400;
+  color: #2c241e;
+  margin: 0 0 0.45rem 0;
+  line-height: 1.15;
+}
+
+.co-subtitle {
+  font-size: 0.875rem;
+  color: #787169;
+  margin: 0;
+}
+
+/* ==========================================================================
+   2-COLUMN LAYOUT (TRÁI 65% - PHẢI 35% STICKY)
+   ========================================================================== */
+.co-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.co-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ==========================================================================
+   CARD 1: TÓM TẮT DỊCH VỤ ĐÃ CHỌN
+   ========================================================================== */
+.co-booking-banner {
+  background-color: #ffffff;
+  border: 1px solid #e9e2d8;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.co-thumb-frame {
+  width: 82px;
+  height: 82px;
+  background-color: #2b251e;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d6b676;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.co-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.co-kicker {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8379;
+  margin-bottom: 0.3rem;
+}
+
+.co-service-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #2c241e;
+  margin: 0 0 0.35rem 0;
+  line-height: 1.25;
+}
+
+.co-meta-line {
+  font-size: 0.78rem;
+  color: #6f675e;
+  margin: 0.15rem 0 0;
+}
+
+.co-meta-datetime {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #2c241e;
+  margin: 0.25rem 0 0;
+}
+
+/* ==========================================================================
+   CARD 2: THÔNG TIN KHÁCH HÀNG (#F3EFE9)
+   ========================================================================== */
+.co-customer-card {
+  background-color: #f3efe9;
+  border: 1px solid #e6dfd5;
+  padding: 1.65rem 1.75rem;
+}
+
+.co-card-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.co-section-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: #2c241e;
+  margin: 0;
+}
+
+.co-source-badge {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8c8379;
+}
+
+.co-customer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.co-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.co-field-label {
+  font-size: 0.72rem;
+  color: #6b635b;
+  font-weight: 500;
+}
+
+.co-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.co-char-count {
+  font-size: 0.68rem;
+  color: #8c8379;
+}
+
+.co-readonly-input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #faf8f5;
+  border: 1px solid #e2dbd0;
+  padding: 0.65rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: #2c241e;
+  border-radius: 2px;
+  outline: none;
+}
+
+.co-note-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #dfd7cc;
+  padding: 0.75rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: #2c241e;
+  border-radius: 2px;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+}
+
+.co-note-textarea:focus {
+  border-color: #8b5e3c;
+}
+
+.co-note-textarea:disabled {
+  background-color: #faf8f5;
+  color: #787169;
+  cursor: not-allowed;
+}
+
+.co-note-textarea::placeholder {
+  color: #a49b91;
+}
+
+.co-agree-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #5b534b;
+  cursor: pointer;
+}
+
+.co-agree-checkbox {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #8b5e3c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   CARD 3: THANH TOÁN CỌC QUA VIETQR (SAU KHI CHỐT LỊCH 201)
+   ========================================================================== */
+.co-vietqr-card {
+  background-color: #ffffff;
+  border: 1px solid #e4dbcf;
+  padding: 1.65rem 1.75rem;
+  box-shadow: 0 8px 24px rgba(44, 36, 30, 0.05);
+}
+
+.co-qr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.co-status-pill {
+  background-color: #f6eedb;
+  color: #8b5e3c;
+  border: 1px solid #e6d4b3;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 2px;
+}
+
+.co-vietqr-body {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.co-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.co-qr-frame {
+  width: 175px;
+  min-height: 175px;
+  padding: 0.65rem;
+  border: 1px solid #e6dfd5;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.co-qr-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.co-qr-caption {
+  font-size: 0.7rem;
+  color: #8c8379;
+  margin-top: 0.5rem;
+}
+
+.co-bank-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.co-bank-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.co-bank-label {
+  color: #8c8379;
+  font-size: 0.78rem;
+}
+
+.co-bank-value {
+  color: #2c241e;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.co-bank-value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.co-bank-amount {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #8b5e3c;
+}
+
+.co-copy-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background-color: #faf8f5;
+  border: 1px solid #e2dbd0;
+  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+  border-radius: 2px;
+}
+
+.co-copy-code {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2c241e;
+  letter-spacing: 0.02em;
+}
+
+.co-copy-btn {
+  background-color: #ffffff;
+  border: 1px solid #d8cfc3;
+  color: #5b534b;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.co-copy-btn:hover {
+  border-color: #8b5e3c;
+  color: #8b5e3c;
+}
+
+.co-copy-btn.copied {
+  background-color: #8b5e3c;
+  border-color: #8b5e3c;
+  color: #ffffff;
+}
+
+.co-qr-footer {
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #eee7dd;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.co-qr-deadline {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #5f4514;
+  margin: 0;
+}
+
+.co-qr-actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.co-btn-outline {
+  border: 1px solid #d8cfc3;
+  background-color: #ffffff;
+  color: #2c241e;
+  padding: 0.68rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.co-btn-outline:hover {
+  border-color: #8b5e3c;
+  color: #8b5e3c;
+}
+
+.co-btn-solid {
+  border: none;
+  background-color: #8b5e3c;
+  color: #ffffff;
+  padding: 0.68rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.co-btn-solid:hover {
+  background-color: #734c2f;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: TÓM TẮT LỊCH HẸN (35% STICKY)
+   ========================================================================== */
+.co-right-col {
+  position: sticky;
+  top: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.co-summary-card {
+  background-color: #ffffff;
+  border: 1px solid #e9e2d8;
+  padding: 1.65rem 1.5rem;
+}
+
+.co-accent-bar {
+  width: 28px;
+  height: 2px;
+  background-color: #8b5e3c;
+  margin-bottom: 0.85rem;
+}
+
+.co-summary-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: #2c241e;
+  margin: 0 0 0.25rem 0;
+}
+
+.co-summary-kicker {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8379;
+  margin: 0 0 1.25rem 0;
+}
+
+.co-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.co-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.co-summary-label {
+  color: #8c8379;
+  flex-shrink: 0;
+}
+
+.co-summary-val {
+  color: #2c241e;
+  font-weight: 500;
+  text-align: right;
+}
+
+.co-divider {
+  border: none;
+  border-top: 1px solid #efe9df;
+  margin: 1rem 0;
+}
+
+.co-deposit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.85rem;
+  margin: 0.65rem 0;
+}
+
+.co-deposit-label {
+  font-weight: 600;
+  font-size: 0.825rem;
+  color: #2c241e;
+}
+
+.co-deposit-val {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #8b5e3c;
+}
+
+.co-error-box {
+  background-color: #fef2f2;
+  border-left: 3px solid #dc2626;
+  color: #b91c1c;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
+  margin-top: 1rem;
+}
+
+.co-confirm-btn {
+  width: 100%;
+  margin-top: 1.25rem;
+  background-color: #8b5e3c;
+  color: #ffffff;
+  border: none;
+  padding: 0.95rem 1rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.co-confirm-btn:hover:not(:disabled) {
+  background-color: #734c2f;
+}
+
+.co-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.co-currency-note {
+  font-size: 0.7rem;
+  color: #8c8379;
+  margin: 0.75rem 0 0 0;
+}
+
+.co-notice-card {
+  background-color: #f6eedb;
+  border-left: 3px solid #8b5e3c;
+  padding: 1.1rem 1.25rem;
+}
+
+.co-notice-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #2c241e;
+  margin: 0 0 0.45rem 0;
+}
+
+.co-notice-text {
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: #5b534b;
+  margin: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .co-layout {
+    grid-template-columns: 1fr;
+  }
+  .co-right-col {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .co-main {
+    padding: 1.75rem 1.25rem 4rem;
+  }
+  .co-customer-grid {
+    grid-template-columns: 1fr;
+  }
+  .co-booking-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .co-vietqr-body {
+    grid-template-columns: 1fr;
+  }
+  .co-bank-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}

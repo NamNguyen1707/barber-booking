@@ -6,7 +6,7 @@ import AuthLayout, {
   GooglePhoneForm,
   PasswordField,
 } from '../components/AuthLayout';
-import { normalizePhoneInput, useGoogleAuthFlow } from '../utils/authHelpers';
+import { useGoogleAuthFlow } from '../utils/authHelpers';
 
 export default function Register() {
   const { register, loginWithGoogle } = useAuth();
@@ -14,7 +14,12 @@ export default function Register() {
   const location = useLocation();
 
   const from = location.state?.from;
-  const destination = from ? `${from.pathname}${from.search || ''}` : '/';
+  const destination =
+    typeof from === 'string'
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ''}`
+        : '/';
 
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -41,11 +46,12 @@ export default function Register() {
       return;
     }
 
-    const cleanPhone = normalizePhoneInput(phoneNumber);
-    if (!/^0\d{9}$/.test(cleanPhone)) {
-      setError('Please enter a valid 10-digit phone number (e.g. +84 900 000 000 or 0900000000).');
+    const raw9Digits = phoneNumber.replace(/\D/g, '').replace(/^0+/, '');
+    if (!/^\d{9}$/.test(raw9Digits)) {
+      setError('Please enter all 9 digits after +84 (e.g. 912 345 678).');
       return;
     }
+    const cleanPhone = `0${raw9Digits}`;
 
     const cleanEmail = emailAddress.trim();
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -121,16 +127,43 @@ export default function Register() {
             <label className="auth-label" htmlFor="reg-phone">
               PHONE NUMBER
             </label>
-            <input
-              id="reg-phone"
-              className="auth-input"
-              type="tel"
-              placeholder="+84 900 000 000"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              required
-              autoComplete="tel"
-            />
+            <div className="auth-phone-row">
+              <div className="auth-phone-prefix" aria-label="Mã quốc gia Việt Nam +84">
+                <svg
+                  className="auth-phone-flag"
+                  viewBox="0 0 30 20"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <rect width="30" height="20" fill="#DA251D" />
+                  <polygon
+                    points="15,4 16.4,8.2 20.8,8.2 17.2,10.8 18.6,15 15,12.4 11.4,15 12.8,10.8 9.2,8.2 13.6,8.2"
+                    fill="#FFFF00"
+                  />
+                </svg>
+                <span>+84</span>
+              </div>
+              <input
+                id="reg-phone"
+                className="auth-input auth-phone-input"
+                type="tel"
+                inputMode="numeric"
+                placeholder="912 345 678"
+                value={phoneNumber}
+                onChange={(e) => {
+                  let digits = e.target.value.replace(/\D/g, '');
+                  if (digits.startsWith('84') && digits.length >= 11) {
+                    digits = digits.slice(2);
+                  }
+                  if (digits.startsWith('0')) {
+                    digits = digits.replace(/^0+/, '');
+                  }
+                  setPhoneNumber(digits.slice(0, 9));
+                }}
+                required
+                autoComplete="tel-national"
+              />
+            </div>
           </div>
 
           <div className="auth-field">

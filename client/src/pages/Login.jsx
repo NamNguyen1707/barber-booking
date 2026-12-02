@@ -19,7 +19,12 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const from = location.state?.from;
-  const destination = from ? `${from.pathname}${from.search || ''}` : '/';
+  const destination =
+    typeof from === 'string'
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ''}`
+        : '/';
 
   const google = useGoogleAuthFlow({
     loginWithGoogle,

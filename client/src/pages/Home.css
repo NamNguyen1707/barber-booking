@@ -25,6 +25,9 @@
   background-color: #2b251e;
   overflow: hidden;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .home-photo-img {
@@ -32,6 +35,15 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.home-photo-initials {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #c5a059;
+  user-select: none;
 }
 
 /* ==========================================================================
@@ -391,35 +403,50 @@
 
 .home-barbers-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
 }
 
 .home-barber-card {
+  width: 100%;
   background-color: #ffffff;
   border: 1px solid #ebe5da;
-  padding: 1.35rem;
+  padding: 1.25rem;
   display: flex;
   align-items: center;
-  gap: 1.35rem;
-  text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  gap: 1.15rem;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .home-barber-card:hover {
   transform: translateY(-2px);
   border-color: #cbb88a;
+  box-shadow: 0 10px 24px rgba(29, 25, 21, 0.06);
+}
+
+.home-barber-card:focus-visible {
+  outline: 2px solid #8b6b1d;
+  outline-offset: 2px;
 }
 
 .home-barber-frame {
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.home-barber-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .home-barber-name {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 500;
   color: #1d1915;
   margin: 0 0 0.25rem 0;
@@ -428,17 +455,175 @@
 .home-barber-role {
   font-size: 0.625rem;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b6b1d;
+  margin: 0 0 0.4rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-barber-exp {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #706960;
+  margin: 0;
+}
+
+/* ==========================================================================
+   BARBER DETAIL MODAL
+   ========================================================================== */
+.home-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(29, 25, 21, 0.58);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.home-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  padding: 2rem;
+  box-shadow: 0 24px 56px rgba(29, 25, 21, 0.24);
+  box-sizing: border-box;
+}
+
+.home-modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e7e1d6;
+  background-color: #faf8f4;
+  color: #4b453e;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.home-modal-close:hover {
+  background-color: #7a5a0f;
+  border-color: #7a5a0f;
+  color: #ffffff;
+}
+
+.home-modal-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.home-modal-barber-frame {
+  width: 100%;
+  aspect-ratio: 3 / 3.6;
+  border-radius: 2px;
+}
+
+.home-modal-barber-frame .home-photo-initials {
+  font-size: 2.5rem;
+}
+
+.home-modal-info {
+  min-width: 0;
+}
+
+.home-modal-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0 0 0.35rem 0;
+  padding-right: 2rem;
+}
+
+.home-modal-role {
+  font-size: 0.6875rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #8b6b1d;
-  margin: 0 0 0.55rem 0;
+  margin: 0 0 0.35rem 0;
 }
 
-.home-barber-bio {
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: #706960;
-  margin: 0;
+.home-modal-exp {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #4b453e;
+  margin: 0 0 1rem 0;
+}
+
+.home-modal-bio {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: #655e55;
+  margin: 0 0 1.5rem 0;
+}
+
+.home-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.home-modal-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #7a5a0f;
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1.35rem;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.home-modal-primary:hover {
+  background-color: #62470a;
+}
+
+.home-modal-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  color: #2c2721;
+  border: 1px solid #dfd9ce;
+  padding: 0.8rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.home-modal-secondary:hover {
+  border-color: #7a5a0f;
+  color: #7a5a0f;
 }
 
 /* ==========================================================================
@@ -461,7 +646,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
   .home-barbers-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -492,5 +677,27 @@
   }
   .home-barbers {
     padding: 1.5rem 1.25rem 4rem;
+  }
+  .home-barbers-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-modal-card {
+    padding: 1.5rem 1.25rem;
+  }
+  .home-modal-body {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .home-modal-barber-frame {
+    max-width: 210px;
+    margin: 0 auto;
+  }
+  .home-modal-actions {
+    flex-direction: column;
+  }
+  .home-modal-primary,
+  .home-modal-secondary {
+    width: 100%;
+    box-sizing: border-box;
   }
 }

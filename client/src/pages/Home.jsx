@@ -3,55 +3,14 @@ import { Link, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import { fmtMoney } from '../utils/format';
+import { fmtMoney, getInitials } from '../utils/format';
+import {
+  SERVICE_DESCRIPTIONS,
+  getServiceDescription,
+} from '../utils/serviceDescriptions';
 import './Home.css';
 
-// Ánh xạ ảnh và mô tả riêng cho từng dịch vụ theo TenDV / LoaiDV (do DB đã bỏ MoTaDV, HinhAnhDV)
-const SERVICE_META_BY_NAME = {
-  'Cắt tóc tạo kiểu': {
-    image: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
-    desc: 'Tư vấn phom tóc theo đường nét khuôn mặt, cắt tỉa tinh tế và tạo kiểu vuốt sáp chuẩn quý ông.',
-  },
-  'Gội đầu massage': {
-    image: 'https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=700&q=80',
-    desc: 'Làm sạch da đầu dịu nhẹ kết hợp bấm huyệt thư giãn cổ vai gáy, xua tan căng thẳng.',
-  },
-  'Combo Cắt gội 7 bước': {
-    image: 'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
-    desc: 'Trải nghiệm trọn vẹn 7 bước từ tư vấn, cắt tạo kiểu, gội massage, cạo mặt đến vuốt sáp hoàn thiện.',
-  },
-  'Uốn Premlock': {
-    image: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
-    desc: 'Kỹ thuật uốn lọn tự nhiên giữ nếp bền lâu, tạo độ phồng và cá tính riêng cho mái tóc nam.',
-  },
-  'Nhuộm tóc thời trang': {
-    image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
-    desc: 'Phủ màu thời thượng với thuốc nhuộm cao cấp, lên màu chuẩn xác và bảo vệ sợi tóc chắc khỏe.',
-  },
-  'Lấy ráy tai + chăm sóc da': {
-    image: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80',
-    desc: 'Vệ sinh ráy tai êm ái chuẩn kỹ thuật, kết hợp đắp mặt nạ và chăm sóc da mặt tươi tắn.',
-  },
-};
-
-const SERVICE_META_BY_TYPE = {
-  CatGoi: {
-    image: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
-    desc: 'Cắt tỉa gọn gàng, làm sạch thư giãn và tạo kiểu lịch lãm phù hợp gương mặt.',
-  },
-  Combo: {
-    image: 'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
-    desc: 'Gói chăm sóc toàn diện từ cắt tạo kiểu, gội massage đến tạo phom chuẩn mực.',
-  },
-  UonToc: {
-    image: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
-    desc: 'Uốn tạo phom và giữ nếp tự nhiên, dễ dàng chăm sóc mỗi ngày.',
-  },
-  NhuomToc: {
-    image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
-    desc: 'Lên màu đều đẹp, tôn tông da và giữ độ bóng khỏe cho mái tóc.',
-  },
-};
+const FEATURED_COMBO_ORDER = ['the regular', 'the signature', 'the ultimate'];
 
 const SERVICE_PHOTOS = [
   'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
@@ -59,27 +18,65 @@ const SERVICE_PHOTOS = [
   'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
 ];
 
+const SERVICE_IMAGE_BY_NAME = {
+  'the regular': SERVICE_PHOTOS[0],
+  'the signature': SERVICE_PHOTOS[1],
+  'the refresh': SERVICE_PHOTOS[2],
+  'the ultimate': 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80',
+  'cạo râu khăn nóng': 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80',
+  'gội đầu và xả tóc': SERVICE_PHOTOS[1],
+  'cạo trọc (head shave)': SERVICE_PHOTOS[0],
+  'young 25 (trẻ em <7t)': SERVICE_PHOTOS[0],
+  'tạo kiểu tóc': SERVICE_PHOTOS[2],
+  'duỗi - ép': 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+  'uốn tạo kiểu': 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+  'uốn xu hướng': 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+  'nhuộm phổ thông': 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
+  'nhuộm & tẩy': 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
+};
+
+const SERVICE_IMAGE_BY_TYPE = {
+  CatGoi: SERVICE_PHOTOS[0],
+  Combo: SERVICE_PHOTOS[2],
+  UonToc: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+  NhuomToc: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
+};
+
+function pickFeaturedServices(list) {
+  const combos = list.filter((s) => s.LoaiDV === 'Combo');
+  const others = list.filter((s) => s.LoaiDV !== 'Combo');
+  const orderedCombos = [...combos].sort((a, b) => {
+    const ia = FEATURED_COMBO_ORDER.indexOf(String(a.TenDV || '').trim().toLowerCase());
+    const ib = FEATURED_COMBO_ORDER.indexOf(String(b.TenDV || '').trim().toLowerCase());
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  return [...orderedCombos, ...others].slice(0, 3);
+}
+
 // Dữ liệu hiển thị mặc định theo thiết kế nếu máy chủ chưa bật
 const FALLBACK_SERVICES = [
   {
     MaDV: 1,
-    TenDV: 'Kiểu cắt Atelier',
+    TenDV: 'The Regular',
+    LoaiDV: 'Combo',
     DonGia: 150000,
-    MoTaDV: 'Chuẩn mực hoàn thiện với kỹ thuật kéo tỉa, tạo phom cổ điển hoặc hiện đại phù hợp khuôn mặt.',
+    MoTaDV: SERVICE_DESCRIPTIONS['The Regular'],
     image: SERVICE_PHOTOS[0],
   },
   {
     MaDV: 2,
-    TenDV: 'Cạo râu truyền thống',
-    DonGia: 100000,
-    MoTaDV: 'Cạo dao truyền thống kết hợp khăn nóng, tinh dầu dưỡng ẩm giúp thư giãn tối đa.',
+    TenDV: 'The Signature',
+    LoaiDV: 'Combo',
+    DonGia: 200000,
+    MoTaDV: SERVICE_DESCRIPTIONS['The Signature'],
     image: SERVICE_PHOTOS[1],
   },
   {
-    MaDV: 3,
-    TenDV: 'Tạo hình và định nét',
-    DonGia: 180000,
-    MoTaDV: 'Tạo nét gọn gàng đường viền chân tóc, uốn định hình phom tóc giữ nếp tự nhiên.',
+    MaDV: 4,
+    TenDV: 'The Ultimate',
+    LoaiDV: 'Combo',
+    DonGia: 250000,
+    MoTaDV: SERVICE_DESCRIPTIONS['The Ultimate'],
     image: SERVICE_PHOTOS[2],
   },
 ];
@@ -88,25 +85,48 @@ const FALLBACK_BARBERS = [
   {
     MaTho: 1,
     HoTen: 'Đặng Chí Dũng',
-    ChuyenMon: 'THỢ CẮT TÓC',
-    GioiThieuNgan: 'Với 5 năm kinh nghiệm trong nghề, mang đến cho bạn phong cách lịch lãm và chỉn chu.',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    ChuyenMon: 'Fade & Kiểu tóc cổ điển',
+    SoNamKN: 5,
+    AnhDaiDien: '/img/tho/dung.jpg',
   },
   {
     MaTho: 2,
     HoTen: 'Trương Minh Khang',
-    ChuyenMon: 'THỢ CẮT TÓC BẬC THẦY',
-    GioiThieuNgan: 'Bậc thầy của các mẫu tóc hiện đại, tỉ mỉ từng đường kéo theo chuẩn mực nghệ nhân.',
-    AnhDaiDien: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+    ChuyenMon: 'Tạo kiểu hiện đại & Textured',
+    SoNamKN: 7,
+    AnhDaiDien: '/img/tho/khang.jpg',
+  },
+  {
+    MaTho: 3,
+    HoTen: 'Trần Đăng Khoa',
+    ChuyenMon: 'Uốn Premlock & Tạo phom',
+    SoNamKN: 6,
+    AnhDaiDien: '/img/tho/khoa.jpg',
+  },
+  {
+    MaTho: 4,
+    HoTen: 'Trần Thanh Huy',
+    ChuyenMon: 'Cạo râu khăn nóng & Side Part',
+    SoNamKN: 4,
+    AnhDaiDien: '/img/tho/huy.jpg',
+  },
+  {
+    MaTho: 5,
+    HoTen: 'Lê Hoàng Minh',
+    ChuyenMon: 'Nhuộm thời trang & Tẩy màu',
+    SoNamKN: 5,
+    AnhDaiDien: '/img/tho/minh.jpg',
+  },
+  {
+    MaTho: 6,
+    HoTen: 'Phạm Quốc Bảo',
+    ChuyenMon: 'Cắt tỉa kéo & Chăm sóc da đầu',
+    SoNamKN: 8,
+    AnhDaiDien: '/img/tho/bao.jpg',
   },
 ];
 
-const BARBER_PHOTOS = [
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-];
-
-function PhotoBox({ src, fallbackSrc, alt, className }) {
+function PhotoBox({ src, fallbackSrc, placeholderText = '', alt, className }) {
   const [failedUrls, setFailedUrls] = useState([]);
 
   const activeSrc =
@@ -118,7 +138,7 @@ function PhotoBox({ src, fallbackSrc, alt, className }) {
 
   return (
     <div className={`home-photo-box ${className}`}>
-      {activeSrc && (
+      {activeSrc ? (
         <img
           src={activeSrc}
           alt={alt}
@@ -127,6 +147,12 @@ function PhotoBox({ src, fallbackSrc, alt, className }) {
             setFailedUrls((prev) => (prev.includes(activeSrc) ? prev : [...prev, activeSrc]))
           }
         />
+      ) : (
+        placeholderText && (
+          <span className="home-photo-initials" aria-hidden="true">
+            {placeholderText}
+          </span>
+        )
       )}
     </div>
   );
@@ -136,6 +162,7 @@ export default function Home() {
   const { hash } = useLocation();
   const [services, setServices] = useState(FALLBACK_SERVICES);
   const [barbers, setBarbers] = useState(FALLBACK_BARBERS);
+  const [selectedBarber, setSelectedBarber] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -143,10 +170,10 @@ export default function Home() {
       .then(([srvRes, brbRes]) => {
         if (cancelled) return;
         if (Array.isArray(srvRes.data) && srvRes.data.length > 0) {
-          setServices(srvRes.data.slice(0, 3));
+          setServices(pickFeaturedServices(srvRes.data));
         }
         if (Array.isArray(brbRes.data) && brbRes.data.length > 0) {
-          setBarbers(brbRes.data.slice(0, 2));
+          setBarbers(brbRes.data);
         }
       })
       .catch(() => {
@@ -157,6 +184,24 @@ export default function Home() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!selectedBarber) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedBarber(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedBarber]);
 
   useEffect(() => {
     if (!hash) return;
@@ -273,14 +318,15 @@ export default function Home() {
 
         <div className="home-services-grid">
           {services.map((srv, idx) => {
-            const meta =
-              SERVICE_META_BY_NAME[srv.TenDV] || SERVICE_META_BY_TYPE[srv.LoaiDV] || {};
+            const nameKey = String(srv.TenDV || '').trim().toLowerCase();
             const fallbackPhoto = SERVICE_PHOTOS[idx % SERVICE_PHOTOS.length];
-            const photoUrl = srv.HinhAnhDV || srv.image || meta.image || fallbackPhoto;
-            const descText =
-              srv.MoTaDV ||
-              meta.desc ||
-              'Chăm chút tỉ mỉ theo phong cách quý ông cổ điển và hiện đại.';
+            const photoUrl =
+              srv.HinhAnhDV ||
+              srv.image ||
+              SERVICE_IMAGE_BY_NAME[nameKey] ||
+              SERVICE_IMAGE_BY_TYPE[srv.LoaiDV] ||
+              fallbackPhoto;
+            const descText = getServiceDescription(srv);
 
             return (
               <article key={srv.MaDV} className="home-service-card">
@@ -311,37 +357,104 @@ export default function Home() {
         <h2 className="home-barbers-heading">Những bàn tay ma thuật nổi bật</h2>
 
         <div className="home-barbers-grid">
-          {barbers.map((barber, idx) => {
-            const fallbackAvatar = BARBER_PHOTOS[idx % BARBER_PHOTOS.length];
+          {barbers.map((barber) => {
+            const specialty = barber.ChuyenMon || 'Thợ cắt tóc nam';
+            const years = Number(barber.SoNamKN) || 0;
             return (
-              <Link
+              <button
                 key={barber.MaTho}
-                to={`/booking?barber=${barber.MaTho}`}
+                type="button"
+                onClick={() => setSelectedBarber(barber)}
                 className="home-barber-card"
               >
                 <PhotoBox
-                  src={barber.AnhDaiDien || fallbackAvatar}
-                  fallbackSrc={fallbackAvatar}
+                  src={barber.AnhDaiDien}
+                  placeholderText={getInitials(barber.HoTen)}
                   alt={barber.HoTen}
                   className="home-barber-frame"
                 />
-              <div>
-                <h3 className="home-barber-name">{barber.HoTen}</h3>
-                <p className="home-barber-role">
-                  {barber.ChuyenMon || 'THỢ CẮT TÓC'}
-                </p>
-                <p className="home-barber-bio">
-                  {barber.GioiThieuNgan ||
-                    `Với ${barber.SoNamKN || 5} năm kinh nghiệm trong nghề, mang đến cho bạn phong cách chuẩn mực nhất.`}
-                </p>
-              </div>
-            </Link>
+                <div className="home-barber-info">
+                  <h3 className="home-barber-name">{barber.HoTen}</h3>
+                  <p className="home-barber-role" title={specialty}>
+                    {specialty}
+                  </p>
+                  <p className="home-barber-exp">{years} năm kinh nghiệm</p>
+                </div>
+              </button>
             );
           })}
         </div>
       </section>
 
       <SiteFooter />
+
+      {/* ================= MODAL CHI TIẾT THỢ CẮT TÓC ================= */}
+      {selectedBarber && (() => {
+        const specialty = selectedBarber.ChuyenMon || 'tạo kiểu tóc nam';
+        const years = Number(selectedBarber.SoNamKN) || 0;
+        const bio = `${selectedBarber.HoTen} có ${years} năm kinh nghiệm trong nghề, chuyên ${specialty}. Đặt lịch để được ${selectedBarber.HoTen} tư vấn kiểu tóc phù hợp với khuôn mặt bạn.`;
+
+        return (
+          <div
+            className="home-modal-backdrop"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedBarber(null);
+            }}
+          >
+            <div
+              className="home-modal-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="home-barber-modal-title"
+            >
+              <button
+                type="button"
+                className="home-modal-close"
+                onClick={() => setSelectedBarber(null)}
+                aria-label="Đóng"
+              >
+                ✕
+              </button>
+
+              <div className="home-modal-body">
+                <PhotoBox
+                  key={selectedBarber.MaTho}
+                  src={selectedBarber.AnhDaiDien}
+                  placeholderText={getInitials(selectedBarber.HoTen)}
+                  alt={selectedBarber.HoTen}
+                  className="home-modal-barber-frame"
+                />
+
+                <div className="home-modal-info">
+                  <h3 id="home-barber-modal-title" className="home-modal-name">
+                    {selectedBarber.HoTen}
+                  </h3>
+                  <p className="home-modal-role">{specialty}</p>
+                  <p className="home-modal-exp">{years} năm kinh nghiệm</p>
+                  <p className="home-modal-bio">{bio}</p>
+
+                  <div className="home-modal-actions">
+                    <Link
+                      to={`/booking?barber=${selectedBarber.MaTho}`}
+                      className="home-modal-primary"
+                      onClick={() => setSelectedBarber(null)}
+                    >
+                      Đặt lịch với thợ này
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBarber(null)}
+                      className="home-modal-secondary"
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
