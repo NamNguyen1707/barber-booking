@@ -6,6 +6,59 @@ import SiteFooter from '../components/SiteFooter';
 import { fmtMoney } from '../utils/format';
 import './Home.css';
 
+// Ánh xạ ảnh và mô tả riêng cho từng dịch vụ theo TenDV / LoaiDV (do DB đã bỏ MoTaDV, HinhAnhDV)
+const SERVICE_META_BY_NAME = {
+  'Cắt tóc tạo kiểu': {
+    image: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
+    desc: 'Tư vấn phom tóc theo đường nét khuôn mặt, cắt tỉa tinh tế và tạo kiểu vuốt sáp chuẩn quý ông.',
+  },
+  'Gội đầu massage': {
+    image: 'https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=700&q=80',
+    desc: 'Làm sạch da đầu dịu nhẹ kết hợp bấm huyệt thư giãn cổ vai gáy, xua tan căng thẳng.',
+  },
+  'Combo Cắt gội 7 bước': {
+    image: 'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
+    desc: 'Trải nghiệm trọn vẹn 7 bước từ tư vấn, cắt tạo kiểu, gội massage, cạo mặt đến vuốt sáp hoàn thiện.',
+  },
+  'Uốn Premlock': {
+    image: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+    desc: 'Kỹ thuật uốn lọn tự nhiên giữ nếp bền lâu, tạo độ phồng và cá tính riêng cho mái tóc nam.',
+  },
+  'Nhuộm tóc thời trang': {
+    image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
+    desc: 'Phủ màu thời thượng với thuốc nhuộm cao cấp, lên màu chuẩn xác và bảo vệ sợi tóc chắc khỏe.',
+  },
+  'Lấy ráy tai + chăm sóc da': {
+    image: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80',
+    desc: 'Vệ sinh ráy tai êm ái chuẩn kỹ thuật, kết hợp đắp mặt nạ và chăm sóc da mặt tươi tắn.',
+  },
+};
+
+const SERVICE_META_BY_TYPE = {
+  CatGoi: {
+    image: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
+    desc: 'Cắt tỉa gọn gàng, làm sạch thư giãn và tạo kiểu lịch lãm phù hợp gương mặt.',
+  },
+  Combo: {
+    image: 'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
+    desc: 'Gói chăm sóc toàn diện từ cắt tạo kiểu, gội massage đến tạo phom chuẩn mực.',
+  },
+  UonToc: {
+    image: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?auto=format&fit=crop&w=700&q=80',
+    desc: 'Uốn tạo phom và giữ nếp tự nhiên, dễ dàng chăm sóc mỗi ngày.',
+  },
+  NhuomToc: {
+    image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=700&q=80',
+    desc: 'Lên màu đều đẹp, tôn tông da và giữ độ bóng khỏe cho mái tóc.',
+  },
+};
+
+const SERVICE_PHOTOS = [
+  'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
+  'https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=700&q=80',
+  'https://images.unsplash.com/photo-1593702288056-7927b442d0fa?auto=format&fit=crop&w=700&q=80',
+];
+
 // Dữ liệu hiển thị mặc định theo thiết kế nếu máy chủ chưa bật
 const FALLBACK_SERVICES = [
   {
@@ -13,21 +66,21 @@ const FALLBACK_SERVICES = [
     TenDV: 'Kiểu cắt Atelier',
     DonGia: 150000,
     MoTaDV: 'Chuẩn mực hoàn thiện với kỹ thuật kéo tỉa, tạo phom cổ điển hoặc hiện đại phù hợp khuôn mặt.',
-    image: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
+    image: SERVICE_PHOTOS[0],
   },
   {
     MaDV: 2,
     TenDV: 'Cạo râu truyền thống',
     DonGia: 100000,
     MoTaDV: 'Cạo dao truyền thống kết hợp khăn nóng, tinh dầu dưỡng ẩm giúp thư giãn tối đa.',
-    image: 'https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=700&q=80',
+    image: SERVICE_PHOTOS[1],
   },
   {
     MaDV: 3,
     TenDV: 'Tạo hình và định nét',
     DonGia: 180000,
     MoTaDV: 'Tạo nét gọn gàng đường viền chân tóc, uốn định hình phom tóc giữ nếp tự nhiên.',
-    image: 'https://images.unsplash.com/photo-1517832606589-7629c3397143?auto=format&fit=crop&w=700&q=80',
+    image: SERVICE_PHOTOS[2],
   },
 ];
 
@@ -48,28 +101,31 @@ const FALLBACK_BARBERS = [
   },
 ];
 
-const SERVICE_PHOTOS = [
-  'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=700&q=80',
-  'https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=700&q=80',
-  'https://images.unsplash.com/photo-1517832606589-7629c3397143?auto=format&fit=crop&w=700&q=80',
-];
-
 const BARBER_PHOTOS = [
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
   'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
 ];
 
-function PhotoBox({ src, alt, className }) {
-  const [failed, setFailed] = useState(!src);
+function PhotoBox({ src, fallbackSrc, alt, className }) {
+  const [failedUrls, setFailedUrls] = useState([]);
+
+  const activeSrc =
+    src && !failedUrls.includes(src)
+      ? src
+      : fallbackSrc && !failedUrls.includes(fallbackSrc)
+        ? fallbackSrc
+        : '';
 
   return (
     <div className={`home-photo-box ${className}`}>
-      {!failed && src && (
+      {activeSrc && (
         <img
-          src={src}
+          src={activeSrc}
           alt={alt}
           className="home-photo-img"
-          onError={() => setFailed(true)}
+          onError={() =>
+            setFailedUrls((prev) => (prev.includes(activeSrc) ? prev : [...prev, activeSrc]))
+          }
         />
       )}
     </div>
@@ -216,25 +272,37 @@ export default function Home() {
         </div>
 
         <div className="home-services-grid">
-          {services.map((srv, idx) => (
-            <article key={srv.MaDV} className="home-service-card">
-              <PhotoBox
-                src={srv.HinhAnhDV || srv.image || SERVICE_PHOTOS[idx % SERVICE_PHOTOS.length]}
-                alt={srv.TenDV}
-                className="home-service-frame"
-              />
-              <div className="home-service-head">
-                <h3 className="home-service-name">{srv.TenDV}</h3>
-                <span className="home-service-price">{fmtMoney(srv.DonGia)}</span>
-              </div>
-              <p className="home-service-desc">
-                {srv.MoTaDV || 'Chăm chút tỉ mỉ theo phong cách quý ông cổ điển và hiện đại.'}
-              </p>
-              <Link to={`/booking?service=${srv.MaDV}`} className="home-service-btn">
-                CHỌN DỊCH VỤ
-              </Link>
-            </article>
-          ))}
+          {services.map((srv, idx) => {
+            const meta =
+              SERVICE_META_BY_NAME[srv.TenDV] || SERVICE_META_BY_TYPE[srv.LoaiDV] || {};
+            const fallbackPhoto = SERVICE_PHOTOS[idx % SERVICE_PHOTOS.length];
+            const photoUrl = srv.HinhAnhDV || srv.image || meta.image || fallbackPhoto;
+            const descText =
+              srv.MoTaDV ||
+              meta.desc ||
+              'Chăm chút tỉ mỉ theo phong cách quý ông cổ điển và hiện đại.';
+
+            return (
+              <article key={srv.MaDV} className="home-service-card">
+                <div className="home-service-content">
+                  <PhotoBox
+                    src={photoUrl}
+                    fallbackSrc={fallbackPhoto}
+                    alt={srv.TenDV}
+                    className="home-service-frame"
+                  />
+                  <div className="home-service-head">
+                    <h3 className="home-service-name">{srv.TenDV}</h3>
+                    <span className="home-service-price">{fmtMoney(srv.DonGia)}</span>
+                  </div>
+                  <p className="home-service-desc">{descText}</p>
+                </div>
+                <Link to={`/booking?service=${srv.MaDV}`} className="home-service-btn">
+                  CHỌN DỊCH VỤ
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -243,17 +311,20 @@ export default function Home() {
         <h2 className="home-barbers-heading">Những bàn tay ma thuật nổi bật</h2>
 
         <div className="home-barbers-grid">
-          {barbers.map((barber, idx) => (
-            <Link
-              key={barber.MaTho}
-              to={`/booking?barber=${barber.MaTho}`}
-              className="home-barber-card"
-            >
-              <PhotoBox
-                src={barber.AnhDaiDien || BARBER_PHOTOS[idx % BARBER_PHOTOS.length]}
-                alt={barber.HoTen}
-                className="home-barber-frame"
-              />
+          {barbers.map((barber, idx) => {
+            const fallbackAvatar = BARBER_PHOTOS[idx % BARBER_PHOTOS.length];
+            return (
+              <Link
+                key={barber.MaTho}
+                to={`/booking?barber=${barber.MaTho}`}
+                className="home-barber-card"
+              >
+                <PhotoBox
+                  src={barber.AnhDaiDien || fallbackAvatar}
+                  fallbackSrc={fallbackAvatar}
+                  alt={barber.HoTen}
+                  className="home-barber-frame"
+                />
               <div>
                 <h3 className="home-barber-name">{barber.HoTen}</h3>
                 <p className="home-barber-role">
@@ -265,7 +336,8 @@ export default function Home() {
                 </p>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 

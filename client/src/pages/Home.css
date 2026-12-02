@@ -282,6 +282,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.75rem;
+  align-items: stretch;
 }
 
 .home-service-card {
@@ -290,7 +291,15 @@
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  box-sizing: border-box;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-service-content {
+  display: flex;
+  flex-direction: column;
 }
 
 .home-service-card:hover {
@@ -301,6 +310,8 @@
 .home-service-frame {
   width: 100%;
   height: 220px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
   margin-bottom: 1.1rem;
 }
 
