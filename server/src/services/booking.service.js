@@ -15,9 +15,18 @@ function addMinutesToTime(timeStr, minutesToAdd) {
   return `${hh}:${mm}`;
 }
 
+let warnedMissingQr = false;
+
 function buildDepositQr(maLH, tienCoc) {
-  const bankId = process.env.VIETQR_BANK_ID || '';
-  const accountNo = process.env.VIETQR_ACCOUNT_NO || '';
+  const bankId = (process.env.VIETQR_BANK_ID || '').trim();
+  const accountNo = (process.env.VIETQR_ACCOUNT_NO || '').trim();
+  if (!bankId || !accountNo) {
+    if (!warnedMissingQr) {
+      warnedMissingQr = true;
+      console.warn('Thiếu VIETQR_BANK_ID hoặc VIETQR_ACCOUNT_NO, không thể tạo mã QR đặt cọc.');
+    }
+    return null;
+  }
   const accountName = process.env.VIETQR_ACCOUNT_NAME || '';
   const template = process.env.VIETQR_TEMPLATE || 'compact2';
   const bankName = process.env.VIETQR_BANK_NAME || bankId;
@@ -50,7 +59,8 @@ function formatBookingForCustomer(b, includeLuuY = false) {
   };
 
   if (b.TrangThaiLH === 'ChoXacNhan') {
-    result.qr = buildDepositQr(b.MaLH, tienCoc);
+    const qr = buildDepositQr(b.MaLH, tienCoc);
+    if (qr) result.qr = qr;
   }
   if (b.TrangThaiLH === 'DaHuy' && trangThaiCoc === 'CanHoan') {
     result.thongBaoHoanCoc = THONG_BAO_HOAN_COC;

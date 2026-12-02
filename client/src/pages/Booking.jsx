@@ -243,48 +243,6 @@ function BookingCalendar({ value, onChange, min, max }) {
   );
 }
 
-/**
- * Mã QR minh họa chuẩn cho màn hình nhận mã cọc giữ chỗ.
- */
-function DepositQrSvg({ code }) {
-  const cells = useMemo(() => {
-    const size = 21;
-    let seed = 0;
-    for (let i = 0; i < code.length; i += 1) {
-      seed = (seed * 31 + code.charCodeAt(i)) >>> 0;
-    }
-    const grid = [];
-    for (let r = 0; r < size; r += 1) {
-      for (let c = 0; c < size; c += 1) {
-        const inTopLeft = r < 7 && c < 7;
-        const inTopRight = r < 7 && c >= size - 7;
-        const inBottomLeft = r >= size - 7 && c < 7;
-        let filled;
-        if (inTopLeft || inTopRight || inBottomLeft) {
-          const lr = r >= size - 7 ? r - (size - 7) : r;
-          const lc = c >= size - 7 ? c - (size - 7) : c;
-          filled =
-            lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-        } else {
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          filled = (seed & 3) === 0 || (r + c) % 5 === 0;
-        }
-        if (filled) grid.push({ r, c });
-      }
-    }
-    return grid;
-  }, [code]);
-
-  return (
-    <svg width="168" height="168" viewBox="0 0 21 21" aria-label={`QR ${code}`}>
-      <rect width="21" height="21" fill="#ffffff" />
-      {cells.map(({ r, c }) => (
-        <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#1d1915" />
-      ))}
-    </svg>
-  );
-}
-
 export default function Booking() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -538,19 +496,11 @@ export default function Booking() {
         maTho,
         ngay: date,
         gio: time,
-        dsDV: selectedServices,
+        dichVu: selectedServices,
         ghiChu: note.trim() || null,
       });
       sessionStorage.removeItem(DRAFT_KEY);
-      setConfirmedBooking(data.booking || {
-        MaLH: maTho * 100 + selectedServices.length,
-        ThoCatToc: selectedBarber.HoTen,
-        NgayHen: date,
-        GioBatDau: time,
-        GioKetThucDK: addMinutes(time, totalMin),
-        TongTienTamTinh: totalMoney,
-        DichVu: chosenServices.map((s) => s.TenDV).join(', '),
-      });
+      setConfirmedBooking(data);
     } catch (err) {
       setSubmitError(errMsg(err));
     } finally {
@@ -866,9 +816,19 @@ export default function Booking() {
             </p>
 
             <div className="bk-qr-box">
-              <DepositQrSvg code={`GENTCUT-LH${confirmedBooking.MaLH}-${depositMoney}`} />
+              {confirmedBooking.qr?.soTaiKhoan ? (
+                <img
+                  src={confirmedBooking.qr.url}
+                  alt="Mã QR chuyển khoản tiền cọc"
+                  style={{ width: '100%', maxWidth: 240 }}
+                />
+              ) : (
+                <p style={{ fontSize: '0.8rem', color: '#787169', margin: 0 }}>
+                  Tiệm chưa cấu hình tài khoản nhận cọc, vui lòng liên hệ tiệm.
+                </p>
+              )}
               <span style={{ fontSize: '0.72rem', marginTop: '0.5rem', color: '#7a5a0f', fontWeight: 600 }}>
-                Nội dung CK: GENTCUT LH{confirmedBooking.MaLH}
+                Nội dung CK: {confirmedBooking.qr?.noiDung}
               </span>
             </div>
 
@@ -879,7 +839,7 @@ export default function Booking() {
               </div>
               <div className="bk-summary-row">
                 <span className="bk-summary-label">Thợ phụ trách</span>
-                <span className="bk-summary-val">{confirmedBooking.ThoCatToc}</span>
+                <span className="bk-summary-val">{confirmedBooking.ThoCat}</span>
               </div>
               <div className="bk-summary-row">
                 <span className="bk-summary-label">Thời gian</span>
@@ -888,12 +848,22 @@ export default function Booking() {
                 </span>
               </div>
               <div className="bk-summary-row">
+                <span className="bk-summary-label">Giữ chỗ đến</span>
+                <span className="bk-summary-val">{confirmedBooking.hanGiuCho}</span>
+              </div>
+              <div className="bk-summary-row">
                 <span className="bk-summary-label">Số tiền cọc (30%)</span>
                 <span className="bk-summary-val" style={{ color: '#a67c1e', fontWeight: 700 }}>
-                  {fmtMoney(Math.round((Number(confirmedBooking.TongTienTamTinh) || totalMoney) * 0.3))}
+                  {fmtMoney(confirmedBooking.tienCoc)}
                 </span>
               </div>
             </div>
+
+            {confirmedBooking.luuY && (
+              <p style={{ fontSize: '0.75rem', marginTop: '0.75rem' }}>
+                {confirmedBooking.luuY}
+              </p>
+            )}
 
             <div className="bk-modal-actions">
               <Link to="/" className="bk-modal-secondary">

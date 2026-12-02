@@ -36,10 +36,19 @@ function getActiveServices(ids) {
 // Ca làm việc đang mở của thợ trong ngày (phút từ 00:00)
 function getShifts(maTho, date) {
   return query(
-    `SELECT TIME_TO_SEC(GioBatDau) / 60 AS startMin, TIME_TO_SEC(GioKetThuc) / 60 AS endMin
+    `SELECT TIME_TO_SEC(GioBatDau) / 60 AS startMin, TIME_TO_SEC(GioKetThuc) / 60 AS endMin, SoKhachToiDa
        FROM CALAMVIEC WHERE MaTho = ? AND NgayLamViec = ? AND TrangThaiCa = 'DANGMO'`,
     [maTho, date]
   );
+}
+
+// Đếm số lịch hẹn chưa bị hủy của thợ trong ngày
+async function countBookingsOfDay(maTho, date) {
+  const rows = await query(
+    `SELECT COUNT(*) AS n FROM LICHHEN WHERE MaTho = ? AND NgayHen = ? AND TrangThaiLH <> 'DaHuy'`,
+    [maTho, date]
+  );
+  return Number(rows[0]?.n) || 0;
 }
 
 // Các lịch đang hiệu lực của thợ trong ngày
@@ -52,4 +61,4 @@ function getBusy(maTho, date) {
   );
 }
 
-module.exports = { listServices, listBarbers, getBarber, getActiveServices, getShifts, getBusy };
+module.exports = { listServices, listBarbers, getBarber, getActiveServices, getShifts, countBookingsOfDay, getBusy };

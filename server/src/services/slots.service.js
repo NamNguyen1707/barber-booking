@@ -4,7 +4,7 @@ const { parseId, parseDate, parseIdList, vnNow, addDays } = require('../utils/he
 
 const STEP = 30;            // mỗi 30 phút một khung giờ
 const OPEN = 8 * 60 + 30;   // 08:30
-const CLOSE = 22 * 60;      // 22:00
+const CLOSE = 22 * 60 + 30; // 22:30 (giờ nhận lịch cuối là 22:00)
 const MIN_ADVANCE = 180;    // đặt trước tối thiểu 3 giờ
 const MAX_DAYS = 14;        // đặt trước tối đa 14 ngày
 
@@ -31,8 +31,14 @@ async function getSlots(q) {
   if (date < now.date) throw new AppError('Không thể chọn ngày đã qua', 400);
   if (date > addDays(now.date, MAX_DAYS)) throw new AppError(`Chỉ được đặt trước tối đa ${MAX_DAYS} ngày`, 400);
 
-  const [shifts, busy] = await Promise.all([repo.getShifts(maTho, date), repo.getBusy(maTho, date)]);
+  const [shifts, busy, bookingCount] = await Promise.all([
+    repo.getShifts(maTho, date),
+    repo.getBusy(maTho, date),
+    repo.countBookingsOfDay(maTho, date),
+  ]);
   if (shifts.length === 0) return [];
+  const maxGuests = Math.max(...shifts.map((s) => Number(s.SoKhachToiDa) || 0));
+  if (bookingCount >= maxGuests) return [];
 
   const earliest = date === now.date ? now.minutes + MIN_ADVANCE : 0;
   const slots = [];
