@@ -3,6 +3,7 @@ import { useAuth } from './context/AuthContext';
 import Home from './pages/Home';
 import Booking from './pages/Booking';
 import Checkout from './pages/Checkout';
+import MyBookings from './pages/MyBookings';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
@@ -31,6 +32,7 @@ export default function App() {
         }
       />
       <Route path="/checkout" element={<Checkout />} />
+      <Route path="/my-bookings" element={<MyBookings />} />
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
       <Route path="*" element={<Navigate to="/" replace />} />

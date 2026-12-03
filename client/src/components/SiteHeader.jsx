@@ -55,6 +55,14 @@ export default function SiteHeader() {
           >
             ĐẶT LỊCH
           </Link>
+          {user?.role === 'KHACHHANG' && (
+            <Link
+              to="/my-bookings"
+              className={`site-nav-link ${pathname === '/my-bookings' ? 'active' : ''}`}
+            >
+              LỊCH HẸN CỦA TÔI
+            </Link>
+          )}
         </nav>
 
         <div className="site-header-actions">
@@ -116,6 +124,15 @@ export default function SiteHeader() {
           >
             ĐẶT LỊCH
           </Link>
+          {user?.role === 'KHACHHANG' && (
+            <Link
+              to="/my-bookings"
+              className={`site-mobile-link ${pathname === '/my-bookings' ? 'active' : ''}`}
+              onClick={() => setMobileOpen(false)}
+            >
+              LỊCH HẸN CỦA TÔI
+            </Link>
+          )}
           <div className="site-mobile-auth">
             {user ? (
               <>

@@ -1,0 +1,552 @@
+.myb-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #faf8f5;
+  color: #1d1915;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.myb-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   HEADER
+   ========================================================================== */
+.myb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.65rem;
+  flex-wrap: wrap;
+}
+
+.myb-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 400;
+  color: #1d1915;
+  margin: 0 0 0.45rem 0;
+  line-height: 1.15;
+}
+
+.myb-sub {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #787169;
+  margin: 0;
+  max-width: 540px;
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.myb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.62rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.myb-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.myb-btn-primary {
+  background-color: #7a5a0f;
+  border: 1px solid #7a5a0f;
+  color: #ffffff;
+}
+
+.myb-btn-primary:hover:not(:disabled) {
+  background-color: #62470a;
+  border-color: #62470a;
+}
+
+.myb-btn-outline {
+  background-color: #ffffff;
+  border: 1px solid #dfd9ce;
+  color: #2c2721;
+}
+
+.myb-btn-outline:hover:not(:disabled) {
+  border-color: #9e7328;
+  color: #7a5a0f;
+}
+
+.myb-btn-danger {
+  background-color: #b42323;
+  border: 1px solid #b42323;
+  color: #ffffff;
+}
+
+.myb-btn-danger:hover:not(:disabled) {
+  background-color: #951c1c;
+  border-color: #951c1c;
+}
+
+/* ==========================================================================
+   UNDERLINE TABS
+   ========================================================================== */
+.myb-tabs {
+  display: flex;
+  gap: 1.75rem;
+  border-bottom: 1px solid #e7e1d6;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+
+.myb-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.7rem 0.1rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #787169;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.myb-tab:hover {
+  color: #1d1915;
+}
+
+.myb-tab.active {
+  color: #1d1915;
+  border-bottom-color: #1d1915;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   BANNERS & EMPTY STATES
+   ========================================================================== */
+.myb-error-banner {
+  margin-bottom: 1.25rem;
+  background-color: #fef2f2;
+  border-left: 3px solid #c53030;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.82rem;
+  color: #9f2c2c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.myb-empty-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  border-radius: 2px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: #787169;
+  font-size: 0.9rem;
+}
+
+.myb-empty-card p {
+  margin: 0 0 1.25rem 0;
+}
+
+/* ==========================================================================
+   BOOKING CARDS
+   ========================================================================== */
+.myb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.myb-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e1d6;
+  border-radius: 2px;
+  padding: 1.5rem 1.65rem;
+  box-sizing: border-box;
+}
+
+.myb-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.myb-card-info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.myb-id-tag {
+  display: inline-block;
+  padding: 0.24rem 0.55rem;
+  background-color: #f4efe6;
+  color: #2c2721;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 2px;
+  margin-bottom: 0.65rem;
+}
+
+.myb-card-services {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #1d1915;
+  margin: 0 0 0.55rem 0;
+  line-height: 1.3;
+}
+
+.myb-meta {
+  font-size: 0.82rem;
+  color: #5d564e;
+  margin: 0 0 0.3rem 0;
+  line-height: 1.45;
+}
+
+.myb-meta strong {
+  color: #1d1915;
+  font-weight: 600;
+}
+
+.myb-note {
+  font-size: 0.8rem;
+  color: #787169;
+  margin: 0.45rem 0 0 0;
+}
+
+.myb-card-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.myb-deposit-label {
+  font-size: 0.74rem;
+  color: #787169;
+}
+
+.myb-deposit-big {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #8b6209;
+  line-height: 1.1;
+}
+
+.myb-total-big {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #1d1915;
+  line-height: 1.1;
+}
+
+.myb-total-small {
+  font-size: 0.76rem;
+  color: #787169;
+}
+
+.myb-badges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.myb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.myb-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background-color: currentColor;
+}
+
+.myb-badge.amber {
+  background-color: #fdf3d7;
+  color: #93640a;
+}
+
+.myb-badge.green {
+  background-color: #e6f4ec;
+  color: #1e6b46;
+}
+
+.myb-badge.blue {
+  background-color: #e6effa;
+  color: #245791;
+}
+
+.myb-badge.dark {
+  background-color: #ece8df;
+  color: #3f3a34;
+}
+
+.myb-badge.red {
+  background-color: #fdeaea;
+  color: #b42323;
+}
+
+.myb-badge.purple {
+  background-color: #f1eafc;
+  color: #6b3ca8;
+}
+
+.myb-card-strip {
+  margin-top: 1rem;
+  background-color: #f6eedb;
+  border-left: 3px solid #b58c28;
+  padding: 0.72rem 1rem;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #5b491c;
+}
+
+.myb-card-actions {
+  margin-top: 1.15rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid #f0ebe1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.myb-cancel-hint {
+  font-size: 0.77rem;
+  color: #787169;
+}
+
+/* ==========================================================================
+   MODALS
+   ========================================================================== */
+.myb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(29, 25, 21, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 90;
+}
+
+.myb-modal {
+  background-color: #ffffff;
+  border: 1px solid #dfd9ce;
+  border-radius: 2px;
+  width: 100%;
+  max-width: 580px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.6rem 1.75rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.myb-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.myb-modal-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin: 0;
+  color: #1d1915;
+}
+
+.myb-modal-close {
+  background: none;
+  border: none;
+  color: #787169;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+}
+
+.myb-modal-close:hover {
+  color: #1d1915;
+}
+
+.myb-qr-layout {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.myb-qr-col {
+  text-align: center;
+}
+
+.myb-qr-frame {
+  width: 165px;
+  height: 165px;
+  border: 1px solid #e7e1d6;
+  background-color: #faf8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+
+.myb-qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.myb-qr-caption {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  color: #787169;
+}
+
+.myb-bank-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.myb-bank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid #f2ede4;
+  padding-bottom: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.myb-bank-label {
+  color: #787169;
+  white-space: nowrap;
+}
+
+.myb-bank-val-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: #1d1915;
+  text-align: right;
+}
+
+.myb-copy-btn {
+  border: 1px solid #dfd9ce;
+  background: #faf8f5;
+  color: #2c2721;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.71rem;
+  font-family: inherit;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.myb-copy-btn:hover {
+  border-color: #7a5a0f;
+  color: #7a5a0f;
+}
+
+.myb-copy-btn.copied {
+  background-color: #e6f4ec;
+  border-color: #2e7d5b;
+  color: #1e6b46;
+}
+
+.myb-policy-box {
+  padding: 0.85rem 1rem;
+  border-radius: 2px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0.9rem 0 1.2rem;
+}
+
+.myb-policy-box.ok {
+  background-color: #edf7f1;
+  border-left: 3px solid #2e7d5b;
+  color: #1e5c40;
+}
+
+.myb-policy-box.warn {
+  background-color: #fef2f2;
+  border-left: 3px solid #c53030;
+  color: #9f2c2c;
+}
+
+.myb-policy-box.neutral {
+  background-color: #f6eedb;
+  border-left: 3px solid #b58c28;
+  color: #5b491c;
+}
+
+.myb-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 680px) {
+  .myb-card-right {
+    text-align: left;
+    align-items: flex-start;
+  }
+  .myb-badges {
+    justify-content: flex-start;
+  }
+  .myb-qr-layout {
+    grid-template-columns: 1fr;
+  }
+  .myb-qr-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
