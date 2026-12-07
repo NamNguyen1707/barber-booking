@@ -6,7 +6,18 @@ import AuthLayout, {
   GooglePhoneForm,
   PasswordField,
 } from '../components/AuthLayout';
-import { normalizePhoneInput, useGoogleAuthFlow } from '../utils/authHelpers';
+import {
+  normalizePhoneInput,
+  normalizeRole,
+  useGoogleAuthFlow,
+} from '../utils/authHelpers';
+
+function resolvePostLoginRoute(loggedUser, customerDestination) {
+  const role = normalizeRole(loggedUser);
+  if (role === 'QUANLY' || role === 'ADMIN') return '/admin/overview';
+  if (role === 'THOCAT') return '/staff/appointments';
+  return customerDestination || '/';
+}
 
 export default function Login() {
   const { login, loginWithGoogle } = useAuth();
@@ -28,7 +39,7 @@ export default function Login() {
 
   const google = useGoogleAuthFlow({
     loginWithGoogle,
-    redirectTo: destination,
+    redirectTo: (loggedUser) => resolvePostLoginRoute(loggedUser, destination),
     setError,
     loading,
     setLoading,
@@ -54,8 +65,9 @@ export default function Login() {
 
     setLoading(true);
     try {
-      await login(normalizedAccount, password);
-      navigate(destination, { replace: true });
+      const loggedUser = await login(normalizedAccount, password);
+      const target = resolvePostLoginRoute(loggedUser, destination);
+      navigate(target, { replace: true });
     } catch (err) {
       setError(errMsg(err));
     } finally {

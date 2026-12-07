@@ -1,0 +1,833 @@
+/* ==========================================================================
+   GENT CUT · TỔNG QUAN QUẢN LÝ (DESIGN SYSTEM TOKENS & PURE CSS)
+   ========================================================================== */
+
+.ov-page {
+  --bg: #fbf9f4;
+  --surface: #ffffff;
+  --sunken: #f3efe6;
+  --line: #e8e1d2;
+  --line-2: #d6ccb6;
+  --ink: #1f1b16;
+  --ink-2: #5a5245;
+  --ink-3: #716958;
+  --brass: #7b5a0e;
+  --brass-d: #5e4509;
+  --gold: #c9a52b;
+  --gold-soft: #f7efd4;
+  --f-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --f-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  color: var(--ink);
+  font: 400 14px/1.55 var(--f-sans);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ov-page :focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.ov-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY & HEADER TOOLBAR
+   ========================================================================== */
+.ov-h1 {
+  font: 500 40px/1.1 var(--f-serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.ov-h2 {
+  font: 500 24px/1.2 var(--f-serif);
+  color: var(--ink);
+  margin: 0;
+}
+
+.ov-h3 {
+  font: 700 14px/1.4 var(--f-sans);
+  color: var(--ink);
+  margin: 0;
+}
+
+.ov-muted {
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.ov-small {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.ov-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.ov-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-ph {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.ov-ph .ov-muted {
+  margin-top: 6px;
+}
+
+.ov-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.ov-seg {
+  display: inline-flex;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  border-radius: 0;
+}
+
+.ov-seg button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--f-sans);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ov-seg button:last-child {
+  border-right: 0;
+}
+
+.ov-seg button:hover {
+  color: var(--ink);
+}
+
+.ov-seg button.on {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.ov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 160px;
+}
+
+.ov-field label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ov-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 13.5px;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.ov-input.bad {
+  border-color: #93281e;
+}
+
+.ov-range-err {
+  min-height: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #93281e;
+  margin-top: -18px;
+}
+
+.ov-err-banner {
+  background-color: #fef2f2;
+  border-left: 3px solid #93281e;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #93281e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   SECTIONS & ACTION CARDS ("CẦN XỬ LÝ")
+   ========================================================================== */
+.ov-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ov-sec-h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.ov-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ov-action-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ov-action-card.highlight {
+  background: var(--gold-soft);
+  border-color: #e4cf94;
+}
+
+.ov-action-num {
+  font: 500 34px/1.1 var(--f-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ov-action-num.danger {
+  color: #93281e;
+}
+
+.ov-action-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 4px 0 4px;
+}
+
+.ov-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 0;
+  font-family: var(--f-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  width: fit-content;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.ov-btn:hover:not(:disabled) {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.ov-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ov-btn.gold {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ov-btn.gold:hover:not(:disabled) {
+  background: #b9962a;
+  border-color: #b9962a;
+  color: var(--ink);
+}
+
+.ov-btn.primary {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #ffffff;
+}
+
+.ov-btn.primary:hover:not(:disabled) {
+  background: var(--brass-d);
+  border-color: var(--brass-d);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   KẾT QUẢ KINH DOANH (.ov-kpis)
+   ========================================================================== */
+.ov-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0;
+}
+
+.ov-kpi {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 28px;
+  border-right: 1px solid var(--line);
+}
+
+.ov-kpi:last-child {
+  border-right: 0;
+}
+
+.ov-kpi.big {
+  flex: 2 1 320px;
+}
+
+.ov-kpi .ov-v {
+  font: 500 34px/1.1 var(--f-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ov-kpi.big .ov-v {
+  font-size: 52px;
+  color: var(--brass);
+}
+
+/* ==========================================================================
+   CARDS & 2-COLUMN GRID
+   ========================================================================== */
+.ov-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.ov-card-h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ov-card-b {
+  padding: 24px;
+}
+
+.ov-grid2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.ov-grid2 > * {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   BIỂU ĐỒ DOANH THU SVG THUẦN
+   ========================================================================== */
+.ov-chart {
+  position: relative;
+  padding: 8px 8px 4px;
+}
+
+.ov-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  outline-offset: -2px;
+}
+
+.ov-chart svg text {
+  font-family: var(--f-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-chart .tick {
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+
+.ov-chart .xl {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.ov-chart .xl-s {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.ov-chart .vlab {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.ov-chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.ov-chart .axis {
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.ov-chart .bar {
+  fill: var(--brass);
+  transition: fill 0.12s ease;
+}
+
+.ov-chart .bar.top {
+  fill: var(--gold);
+}
+
+.ov-chart .bar.hov {
+  fill: var(--brass-d);
+}
+
+.ov-chart .bar.top.hov {
+  fill: #b9962a;
+}
+
+.ov-tip {
+  position: absolute;
+  z-index: 3;
+  min-width: 220px;
+  padding: 12px 14px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  border-radius: 0;
+}
+
+.ov-tip[hidden] {
+  display: none;
+}
+
+.ov-tip .d {
+  display: block;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-weight: 700;
+}
+
+.ov-tip .r {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.ov-tip .r span {
+  color: #d9cfb9;
+}
+
+.ov-tip .r b {
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-tip .r.k b {
+  color: #f2c94c;
+}
+
+.ov-chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  padding: 4px 24px 20px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.ov-chart-meta b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-chart-empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+/* ==========================================================================
+   TRẠNG THÁI LỊCH HẸN & DỊCH VỤ ĐẶT NHIỀU NHẤT
+   ========================================================================== */
+.ov-stack {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin: 4px 0 16px;
+  background: var(--sunken);
+}
+
+.ov-stack i {
+  display: block;
+  height: 100%;
+}
+
+.ov-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  flex: none;
+  border-radius: 0;
+}
+
+.ov-c-wait {
+  background: #c98a12;
+}
+.ov-c-ok {
+  background: #2f7d55;
+}
+.ov-c-live {
+  background: #2f6db5;
+}
+.ov-c-done {
+  background: #4b4538;
+}
+.ov-c-bad {
+  background: #b5432f;
+}
+
+.ov-lg {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-lg li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ov-lg li:last-child {
+  border-bottom: 0;
+}
+
+.ov-lg .l {
+  display: flex;
+  align-items: center;
+}
+
+.ov-lg .v {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-lg .v em {
+  font-style: normal;
+  width: 52px;
+  text-align: right;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.ov-lg li.zero {
+  color: var(--ink-3);
+}
+
+.ov-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.3fr) 3fr 36px;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+}
+
+.ov-track {
+  height: 10px;
+  background: var(--sunken);
+}
+
+.ov-track i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.ov-track i.top {
+  background: var(--brass);
+}
+
+.ov-bars b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   BẢNG HIỆU SUẤT THỢ CẮT TÓC & BẢNG LỊCH HÔM NAY
+   ========================================================================== */
+.ov-scroll {
+  overflow-x: auto;
+}
+
+.ov-tbl {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.ov-tbl th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--sunken);
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+.ov-tbl th.on {
+  color: var(--ink);
+}
+
+.ov-tbl td {
+  padding: 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+
+.ov-tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ov-tbl .r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ov-tbl .sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.ov-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ov-av {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #4a3f30, #1e1b15);
+  color: var(--gold);
+  font: italic 500 18px var(--f-serif);
+  border-radius: 0;
+}
+
+.ov-rk {
+  width: 22px;
+  color: var(--ink-3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-share {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 150px;
+}
+
+.ov-share .ov-track {
+  flex: 1;
+}
+
+.ov-share span {
+  width: 48px;
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-empty-row {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.ov-actions-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 0;
+  white-space: nowrap;
+}
+
+.ov-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+.ov-badge.amber {
+  background: #fdf3d7;
+  color: #93640a;
+}
+
+.ov-badge.green {
+  background: #e6f4ec;
+  color: #1e6b46;
+}
+
+.ov-badge.blue {
+  background: #e6effa;
+  color: #245791;
+}
+
+.ov-badge.dark {
+  background: #ece8df;
+  color: #3f3a34;
+}
+
+.ov-badge.red {
+  background: #fdeaea;
+  color: #b42323;
+}
+
+.ov-badge.muted {
+  background: #efebe3;
+  color: #716958;
+}
+
+.ov-overdue-tag {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border: 1px solid #dfa4a4;
+  background: #fff6f6;
+  color: #93281e;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 0;
+}
+
+@media (max-width: 960px) {
+  .ov-action-grid {
+    grid-template-columns: 1fr;
+  }
+  .ov-kpi {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ov-kpi:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .ov-page {
+    gap: 24px;
+  }
+  .ov-h1 {
+    font-size: 32px;
+  }
+  .ov-kpi.big .ov-v {
+    font-size: 42px;
+  }
+  .ov-card-h,
+  .ov-card-b {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .ov-chart-meta {
+    padding: 4px 16px 16px;
+  }
+  .ov-bars li {
+    grid-template-columns: minmax(0, 1fr) 36px;
+  }
+  .ov-bars .ov-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .ov-tip {
+    min-width: 190px;
+  }
+}

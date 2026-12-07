@@ -6,6 +6,52 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 
 /**
+ * Chuẩn hóa vai trò người dùng về chữ in hoa (QUANLY, ADMIN, THOCAT, KHACHHANG).
+ */
+export function normalizeRole(userOrRole) {
+  const raw =
+    typeof userOrRole === 'string'
+      ? userOrRole
+      : userOrRole?.role ?? userOrRole?.VaiTro ?? userOrRole?.vaiTro ?? '';
+  return String(raw).trim().toUpperCase();
+}
+
+/**
+ * Chuẩn hóa object user từ API (/auth/login, /auth/me, /auth/google) + dữ liệu bổ sung.
+ */
+export function normalizeUser(rawUser, hints = {}) {
+  if (!rawUser || typeof rawUser !== 'object') return null;
+
+  const role = normalizeRole(rawUser) || normalizeRole(hints);
+  const name =
+    rawUser.name ?? rawUser.HoTen ?? rawUser.hoTen ?? hints.name ?? '';
+  const soDienThoai =
+    rawUser.soDienThoai ??
+    rawUser.SoDienThoai ??
+    rawUser.SDT ??
+    rawUser.sdt ??
+    rawUser.phone ??
+    hints.soDienThoai ??
+    hints.SoDienThoai ??
+    null;
+  const email =
+    rawUser.email ?? rawUser.Email ?? hints.email ?? hints.Email ?? null;
+
+  return {
+    ...rawUser,
+    id: rawUser.id ?? rawUser.MaND ?? hints.id ?? null,
+    name,
+    role,
+    maKH: rawUser.maKH ?? rawUser.MaKH ?? hints.maKH ?? null,
+    maTho: rawUser.maTho ?? rawUser.MaTho ?? hints.maTho ?? null,
+    soDienThoai: soDienThoai || null,
+    SoDienThoai: soDienThoai || null,
+    email: email || null,
+    Email: email || null,
+  };
+}
+
+/**
  * Chuẩn hóa số điện thoại Việt Nam (+84 / khoảng trắng / gạch ngang -> 0xxxxxxxxx).
  */
 export function normalizePhoneInput(raw) {
@@ -32,7 +78,9 @@ export function useGoogleAuthFlow({ loginWithGoogle, redirectTo, setError, setLo
         if (res.needPhone) {
           setGooglePending({ credential, email: res.email, name: res.name });
         } else {
-          navigate(redirectTo, { replace: true });
+          const nextRoute =
+            typeof redirectTo === 'function' ? redirectTo(res.user) : redirectTo;
+          navigate(nextRoute, { replace: true });
         }
       } catch (err) {
         setError(errMsg(err));
@@ -98,8 +146,10 @@ export function useGoogleAuthFlow({ loginWithGoogle, redirectTo, setError, setLo
 
     setLoading(true);
     try {
-      await loginWithGoogle(googlePending.credential, cleanPhone);
-      navigate(redirectTo, { replace: true });
+      const res = await loginWithGoogle(googlePending.credential, cleanPhone);
+      const nextRoute =
+        typeof redirectTo === 'function' ? redirectTo(res?.user) : redirectTo;
+      navigate(nextRoute, { replace: true });
     } catch (err) {
       setError(errMsg(err));
     } finally {

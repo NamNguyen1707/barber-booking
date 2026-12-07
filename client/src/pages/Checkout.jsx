@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import api, { errMsg } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { addMinutes, fmtDate, fmtMoney, getInitials, weekdayOf } from '../utils/format';
+import { normalizeRole } from '../utils/authHelpers';
 import './Checkout.css';
 
 const DRAFT_KEY = 'gentcut_booking_draft';
@@ -71,6 +72,34 @@ export default function Checkout() {
   const [submitError, setSubmitError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [copiedField, setCopiedField] = useState('');
+  const [fallbackPhone, setFallbackPhone] = useState('');
+
+  const userRole = normalizeRole(user);
+  const storedPhone =
+    user?.soDienThoai ||
+    user?.SoDienThoai ||
+    user?.SDT ||
+    user?.sdt ||
+    user?.phone ||
+    '';
+
+  useEffect(() => {
+    if (!user || userRole !== 'KHACHHANG' || storedPhone) return undefined;
+    let cancelled = false;
+    api
+      .get('/bookings/me')
+      .then((res) => {
+        if (cancelled || !Array.isArray(res.data)) return;
+        const found = res.data.find((b) => b?.SDTKhach);
+        if (found?.SDTKhach) setFallbackPhone(found.SDTKhach);
+      })
+      .catch(() => {
+        // Không chặn thanh toán nếu lịch sử trống hoặc lỗi mạng nhẹ
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, userRole, storedPhone]);
 
   // Bảo vệ route: chưa có dữ liệu lịch hẹn -> quay về /booking
   if (!draft && !confirmedBooking) {
@@ -102,9 +131,8 @@ export default function Checkout() {
   const customerName =
     user?.hoTen || user?.HoTen || user?.name || confirmedBooking?.KhachHang || 'Khách hàng';
   const customerPhone =
-    user?.soDienThoai ||
-    user?.SoDienThoai ||
-    user?.phone ||
+    storedPhone ||
+    fallbackPhone ||
     confirmedBooking?.SDTKhach ||
     'Chưa cập nhật';
   const customerEmail = user?.email || user?.Email || 'Chưa cập nhật';
@@ -128,7 +156,7 @@ export default function Checkout() {
     if (!agreed || submitting || confirmedBooking) return;
     setSubmitError('');
 
-    if (user.role && user.role !== 'KHACHHANG') {
+    if (userRole && userRole !== 'KHACHHANG') {
       setSubmitError('Chỉ tài khoản khách hàng mới có thể đặt lịch online.');
       return;
     }
