@@ -4,4 +4,5 @@ server/node_modules/
 .env
 server/.env
 client/dist/
-server/dist/graphify-out/
+server/dist/
+graphify-out/
