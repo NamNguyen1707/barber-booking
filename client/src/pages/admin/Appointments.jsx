@@ -180,6 +180,14 @@ function AppointmentsContent({ refreshPendingCount }) {
       });
   }, [buildBookingParams, isManager]);
 
+  // Tự làm mới danh sách mỗi 30 giây khi tab đang mở
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') silentRefetch();
+    }, 30000);
+    return () => clearInterval(id);
+  }, [silentRefetch]);
+
   const loading = dataState.key !== filterKey;
   const bookings = useMemo(() => dataState.bookings, [dataState.bookings]);
   const invoices = useMemo(() => dataState.invoices, [dataState.invoices]);
@@ -266,6 +274,18 @@ function AppointmentsContent({ refreshPendingCount }) {
             Quản lý thấy toàn bộ lịch. Thợ cắt chỉ thấy lịch của mình.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={silentRefetch}
+          style={{
+            padding: '8px 16px',
+            border: '1px solid #d8d2c4',
+            background: '#fff',
+            cursor: 'pointer',
+          }}
+        >
+          Làm mới
+        </button>
       </header>
 
       {/* ================= BỘ LỌC ================= */}

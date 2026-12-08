@@ -626,6 +626,7 @@ export default function Booking() {
                 Không khả dụng
               </span>
             </div>
+           
 
             {!catalog.loaded || slotsLoading ? (
               <div className="bk-state-box">Đang kiểm tra khung giờ trống...</div>

@@ -79,10 +79,11 @@ async function listForStaff({ date, status, maTho, trangThaiCoc }) {
   }
 
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  return query(
-    `${BOOKING_SELECT} ${whereSql} ORDER BY l.NgayHen ASC, l.GioBatDau ASC`,
-    params
-  );
+  // Xem "Tất cả ngày": lịch mới đặt lên đầu. Xem 1 ngày cụ thể: theo giờ hẹn tăng dần.
+  const orderSql = date
+    ? 'ORDER BY l.GioBatDau ASC, l.MaLH ASC'
+    : 'ORDER BY l.NgayTaoLH DESC, l.MaLH DESC';
+  return query(`${BOOKING_SELECT} ${whereSql} ${orderSql}`, params);
 }
 
 async function cancelBooking(maLH, maKH) {
