@@ -15,3 +15,7 @@ exports.updateBarber = async (req, res) =>
   res.json({ message: 'Đã cập nhật thợ', barber: await s.updateBarber(req.params.id, req.body) });
 exports.setBarberStatus = async (req, res) =>
   res.json({ message: 'Đã đổi trạng thái thợ', barber: await s.setBarberStatus(req.params.id, req.body) });
+exports.deleteService = async (req, res) =>
+  res.json({ message: 'Đã xóa dịch vụ', ...(await s.deleteService(req.params.id)) });
+exports.deleteBarber = async (req, res) =>
+  res.json({ message: 'Đã xóa thợ', ...(await s.deleteBarber(req.params.id)) });

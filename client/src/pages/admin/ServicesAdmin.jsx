@@ -124,6 +124,27 @@ export default function ServicesAdmin() {
     }
   };
 
+  const handleDelete = async (srv) => {
+    const ok = window.confirm(
+      `Xóa dịch vụ "${srv.TenDV}"?\nChỉ xóa được dịch vụ chưa có lịch hẹn nào. Không thể hoàn tác.`
+    );
+    if (!ok) return;
+    setSubmittingId(srv.MaDV);
+    setActionError('');
+    try {
+      await api.delete(`/admin/services/${srv.MaDV}`);
+      setDataState((prev) => ({
+        ...prev,
+        services: prev.services.filter((item) => item.MaDV !== srv.MaDV),
+      }));
+      silentRefetch();
+    } catch (err) {
+      setActionError(errMsg(err));
+    } finally {
+      setSubmittingId(null);
+    }
+  };
+
   return (
     <DashboardLayout allowedRoles={['QUANLY', 'ADMIN']}>
       <header className="db-page-head">
@@ -272,6 +293,14 @@ export default function ServicesAdmin() {
                               : active
                                 ? 'Ẩn dịch vụ'
                                 : 'Hiện lại'}
+                          </button>
+                          <button
+                            type="button"
+                            className="db-btn db-btn-sm db-btn-danger-outline"
+                            disabled={isBusy}
+                            onClick={() => handleDelete(srv)}
+                          >
+                            Xóa
                           </button>
                         </div>
                       </td>

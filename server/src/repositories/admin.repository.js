@@ -124,7 +124,35 @@ async function countOpenBookings(maTho) {
   return rows[0].n;
 }
 
+/* ============ XÓA THẬT (chỉ khi chưa có lịch sử) ============ */
+async function countServiceUsage(maDV) {
+  const rows = await query(`SELECT COUNT(*) AS n FROM CHITIET_LICHHEN WHERE MaDV = ?`, [maDV]);
+  return rows[0].n;
+}
+
+async function deleteService(maDV) {
+  await query(`DELETE FROM DICHVU WHERE MaDV = ?`, [maDV]);
+}
+
+async function countBarberBookings(maTho) {
+  const rows = await query(`SELECT COUNT(*) AS n FROM LICHHEN WHERE MaTho = ?`, [maTho]);
+  return rows[0].n;
+}
+
+// Xóa ca làm việc + hồ sơ thợ + tài khoản đăng nhập trong 1 giao dịch
+function deleteBarber(maTho) {
+  return withTransaction(async (conn) => {
+    const [rows] = await conn.query(`SELECT MaND FROM THOCATTOC WHERE MaTho = ? FOR UPDATE`, [maTho]);
+    if (!rows.length) return;
+    const maND = rows[0].MaND;
+    await conn.query(`DELETE FROM CALAMVIEC WHERE MaTho = ?`, [maTho]);
+    await conn.query(`DELETE FROM THOCATTOC WHERE MaTho = ?`, [maTho]);
+    await conn.query(`DELETE FROM NGUOIDUNG WHERE MaND = ?`, [maND]);
+  });
+}
+
 module.exports = {
   listServices, getServiceById, serviceNameExists, createService, updateService, setServiceStatus,
   listBarbers, getBarberById, phoneExists, emailExists, createBarber, updateBarber, setBarberStatus, countOpenBookings,
+  countServiceUsage, deleteService, countBarberBookings, deleteBarber,
 };

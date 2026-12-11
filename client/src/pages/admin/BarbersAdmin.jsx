@@ -144,6 +144,27 @@ export default function BarbersAdmin() {
     }
   };
 
+  const handleDelete = async (barber) => {
+    const ok = window.confirm(
+      `Xóa thợ "${barber.HoTen}"?\nChỉ xóa được thợ chưa có lịch hẹn nào, tài khoản đăng nhập của thợ cũng bị xóa. Không thể hoàn tác.`
+    );
+    if (!ok) return;
+    setSubmittingId(barber.MaTho);
+    setActionError('');
+    try {
+      await api.delete(`/admin/barbers/${barber.MaTho}`);
+      setDataState((prev) => ({
+        ...prev,
+        barbers: prev.barbers.filter((item) => item.MaTho !== barber.MaTho),
+      }));
+      silentRefetch();
+    } catch (err) {
+      setActionError(errMsg(err));
+    } finally {
+      setSubmittingId(null);
+    }
+  };
+
   return (
     <DashboardLayout allowedRoles={['QUANLY', 'ADMIN']}>
       <header className="db-page-head">
@@ -309,6 +330,22 @@ export default function BarbersAdmin() {
                               : isWorking
                                 ? 'Cho nghỉ việc'
                                 : 'Kích hoạt lại'}
+                          </button>
+                          <button
+                            type="button"
+                            className="db-btn db-btn-sm db-btn-danger-outline"
+                            disabled={isBusy}
+                            onClick={() => handleDelete(b)}
+                          >
+                            Xóa
+                          </button>
+                          <button
+                            type="button"
+                            className="db-btn db-btn-sm db-btn-danger-outline"
+                            disabled={isBusy}
+                            onClick={() => handleDelete(b)}
+                          >
+                            Xóa
                           </button>
                         </div>
                       </td>

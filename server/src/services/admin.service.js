@@ -121,7 +121,30 @@ async function setBarberStatus(idRaw, body) {
   return repo.getBarberById(id);
 }
 
+/* ---------- Xóa thật (chỉ khi chưa có lịch sử) ---------- */
+async function deleteService(idRaw) {
+  const id = parseId(idRaw);
+  if (!(await repo.getServiceById(id))) throw new AppError('Không tìm thấy dịch vụ', 404);
+  const n = await repo.countServiceUsage(id);
+  if (n > 0) {
+    throw new AppError(`Dịch vụ đã có trong ${n} lịch hẹn nên không thể xóa, hãy dùng "Ẩn dịch vụ"`, 409);
+  }
+  await repo.deleteService(id);
+  return { maDV: id };
+}
+
+async function deleteBarber(idRaw) {
+  const id = parseId(idRaw);
+  if (!(await repo.getBarberById(id))) throw new AppError('Không tìm thấy thợ', 404);
+  const n = await repo.countBarberBookings(id);
+  if (n > 0) {
+    throw new AppError(`Thợ đã có ${n} lịch hẹn nên không thể xóa, hãy dùng "Cho nghỉ việc"`, 409);
+  }
+  await repo.deleteBarber(id);
+  return { maTho: id };
+}
+
 module.exports = {
-  listServices, createService, updateService, setServiceStatus,
-  listBarbers, createBarber, updateBarber, setBarberStatus,
+  listServices, createService, updateService, setServiceStatus, deleteService,
+  listBarbers, createBarber, updateBarber, setBarberStatus, deleteBarber,
 };
