@@ -681,6 +681,9 @@ export default function Booking() {
                     </div>
                   </div>
                 ))}
+                <p className="bk-slot-note">
+                  Khung giờ màu xám là giờ đã qua hoặc cần đặt trước ít nhất 3 giờ.
+                </p>
               </>
             )}
           </section>

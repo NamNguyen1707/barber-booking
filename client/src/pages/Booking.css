@@ -808,3 +808,9 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.bk-slot-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #787169;
+}

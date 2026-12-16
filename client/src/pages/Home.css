@@ -403,12 +403,14 @@
 
 .home-barbers-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
 .home-barber-card {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background-color: #ffffff;
   border: 1px solid #ebe5da;
   padding: 1.25rem;
@@ -646,7 +648,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
   .home-barbers-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -699,5 +701,19 @@
   .home-modal-secondary {
     width: 100%;
     box-sizing: border-box;
+  }
+}
+
+/* Điện thoại: mỗi hàng 1 thẻ thợ, không tràn ngang */
+@media (max-width: 640px) {
+  .home-barbers {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .home-barbers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-barber-info {
+    min-width: 0;
   }
 }

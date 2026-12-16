@@ -31,6 +31,11 @@ api.interceptors.response.use(
 );
 
 // Lấy thông báo lỗi từ server để hiển thị
-export const errMsg = (e) => e.response?.data?.message || 'Cannot connect to server.';
+export const errMsg = (e) => {
+  const message = e.response?.data?.message;
+  if (!message) return 'Không kết nối được tới máy chủ. Vui lòng thử lại.';
+  // Bỏ mã nội bộ như "RB03:" hoặc "BR01:" ở đầu câu
+  return String(message).replace(/^(RB|BR)\d{2}:\s*/, '');
+};
 
 export default api;
