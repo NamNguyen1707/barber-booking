@@ -131,7 +131,7 @@ export function useGoogleAuthFlow({ loginWithGoogle, redirectTo, setError, setLo
     if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
       window.google.accounts.id.prompt();
     } else {
-      setError('Google Sign-In is not configured on this environment yet.');
+      setError('Đăng nhập bằng Google chưa được cấu hình.');
     }
   };
 
@@ -140,7 +140,7 @@ export function useGoogleAuthFlow({ loginWithGoogle, redirectTo, setError, setLo
     setError('');
     const cleanPhone = normalizePhoneInput(googlePhone);
     if (!/^0\d{9}$/.test(cleanPhone)) {
-      setError('Please enter a valid 10-digit phone number (e.g. +84 900 000 000 or 0900000000).');
+      setError('Số điện thoại phải gồm 10 chữ số (ví dụ 0900000000 hoặc +84 900 000 000).');
       return;
     }
 

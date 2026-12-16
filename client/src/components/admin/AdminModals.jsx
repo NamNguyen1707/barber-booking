@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api, { errMsg } from '../../api/client';
 import { fmtMoney } from '../../utils/format';
 import {
@@ -51,10 +51,86 @@ function ModalShell({ title, subtitle, onClose, children }) {
 /* ==========================================================================
    1. POPUP LẬP HÓA ĐƠN
    ========================================================================== */
+function QrPaymentStep({ preview, submitting, error, onBack, onConfirm }) {
+  const [imageError, setImageError] = useState(false);
+  const qr = preview.qr;
+
+  return (
+    <div>
+      <div className="db-modal-box">
+        <img
+          src={qr.url}
+          alt="Mã QR thanh toán VietQR"
+          onError={() => setImageError(true)}
+          style={{
+            display: 'block',
+            width: '100%',
+            maxWidth: 260,
+            margin: '0 auto 1rem',
+            borderRadius: 8,
+          }}
+        />
+        {imageError && (
+          <div className="db-cell-sub" role="alert">
+            Không tải được mã QR, kiểm tra mạng
+          </div>
+        )}
+        <div className="db-modal-row total">
+          <span>Số tiền khách cần chuyển</span>
+          <strong style={{ fontSize: '1.35rem' }}>
+            {fmtMoney(preview.canThanhToan)}
+          </strong>
+        </div>
+        <div className="db-modal-row">
+          <span>Ngân hàng</span>
+          <span>{qr.nganHang}</span>
+        </div>
+        <div className="db-modal-row">
+          <span>Số tài khoản</span>
+          <span>{qr.soTaiKhoan}</span>
+        </div>
+        <div className="db-modal-row">
+          <span>Chủ tài khoản</span>
+          <span>{qr.chuTaiKhoan}</span>
+        </div>
+        <div className="db-modal-row">
+          <span>Nội dung chuyển khoản</span>
+          <span>{qr.noiDung}</span>
+        </div>
+        <div className="db-cell-sub" style={{ marginTop: '0.75rem' }}>
+          Chỉ bấm xác nhận khi đã thấy tiền vào tài khoản
+        </div>
+      </div>
+
+      {error && <div className="db-error-banner">{error}</div>}
+
+      <div className="db-modal-actions">
+        <button
+          type="button"
+          className="db-btn db-btn-outline"
+          onClick={onBack}
+          disabled={submitting}
+        >
+          Quay lại
+        </button>
+        <button
+          type="button"
+          className="db-btn db-btn-primary"
+          onClick={onConfirm}
+          disabled={submitting}
+        >
+          {submitting ? 'Đang xử lý...' : 'Đã nhận tiền, lập hóa đơn'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
   const [phuongThuc, setPhuongThuc] = useState('TIENMAT');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [preview, setPreview] = useState(null);
 
   if (!booking) return null;
 
@@ -67,9 +143,39 @@ export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
     setError('');
     setSubmitting(true);
     try {
+      if (phuongThuc === 'CHUYENKHOAN_QR') {
+        const { data: paymentPreview } = await api.get(
+          `/staff/invoices/booking/${booking.MaLH}/preview`
+        );
+        if (Number(paymentPreview.canThanhToan) !== 0) {
+          if (!paymentPreview.qr) {
+            setError('Chưa cấu hình tài khoản ngân hàng VietQR');
+            return;
+          }
+          setPreview(paymentPreview);
+          return;
+        }
+      }
+
       const { data } = await api.post('/staff/invoices', {
         maLH: booking.MaLH,
         phuongThuc,
+      });
+      onSuccess(data);
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleQrConfirm = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      const { data } = await api.post('/staff/invoices', {
+        maLH: booking.MaLH,
+        phuongThuc: 'CHUYENKHOAN_QR',
       });
       onSuccess(data);
     } catch (err) {
@@ -85,7 +191,19 @@ export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
       subtitle={`${booking.KhachHang} · ${booking.DichVu} (${booking.ThoCat})`}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit}>
+      {preview ? (
+        <QrPaymentStep
+          preview={preview}
+          submitting={submitting}
+          error={error}
+          onBack={() => {
+            setPreview(null);
+            setError('');
+          }}
+          onConfirm={handleQrConfirm}
+        />
+      ) : (
+        <form onSubmit={handleSubmit}>
         <div className="db-modal-box">
           <div className="db-modal-row">
             <span>Tổng tiền dịch vụ</span>
@@ -159,10 +277,15 @@ export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
             className="db-btn db-btn-primary"
             disabled={submitting}
           >
-            {submitting ? 'Đang xử lý...' : 'Xác nhận thanh toán'}
+            {submitting
+              ? 'Đang xử lý...'
+              : phuongThuc === 'CHUYENKHOAN_QR'
+                ? 'Hiện mã QR thanh toán'
+                : 'Xác nhận thanh toán'}
           </button>
         </div>
-      </form>
+        </form>
+      )}
     </ModalShell>
   );
 }
@@ -177,11 +300,14 @@ export function InvoiceDetailModal({ invoice: initialInvoice, maLH, onClose }) {
     error: '',
   }));
 
+  // Mã lịch hẹn cần tải chi tiết (kèm danh sách dịch vụ) nếu hóa đơn chưa có
+  const fetchMaLH = initialInvoice ? (initialInvoice.DanhSachDV ? null : initialInvoice.MaLH) : maLH;
+
   useEffect(() => {
-    if (initialInvoice || !maLH) return undefined;
+    if (!fetchMaLH) return undefined;
     let cancelled = false;
     api
-      .get(`/staff/invoices/booking/${maLH}`)
+      .get(`/staff/invoices/booking/${fetchMaLH}`)
       .then((res) => {
         if (!cancelled) {
           setState({ invoice: res.data, loading: false, error: '' });
@@ -189,13 +315,18 @@ export function InvoiceDetailModal({ invoice: initialInvoice, maLH, onClose }) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setState({ invoice: null, loading: false, error: errMsg(err) });
+          // Nếu đã có sẵn hóa đơn thì vẫn hiển thị, chỉ thiếu phần dịch vụ
+          setState((prev) => ({
+            invoice: prev.invoice,
+            loading: false,
+            error: prev.invoice ? '' : errMsg(err),
+          }));
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [initialInvoice, maLH]);
+  }, [fetchMaLH]);
 
   const inv = state.invoice;
   const dt = fmtDateTimeShort(inv?.NgayThanhToan);
@@ -235,6 +366,27 @@ export function InvoiceDetailModal({ invoice: initialInvoice, maLH, onClose }) {
 
           <div className="db-modal-box">
             <div className="db-modal-row">
+              <strong>Dịch vụ đã sử dụng</strong>
+            </div>
+            {inv.DanhSachDV ? (
+              inv.DanhSachDV.map((dv, i) => (
+                <div className="db-modal-row" key={`${dv.TenDV}-${i}`}>
+                  <span>
+                    {dv.TenDV}
+                    {dv.ThoiLuongPhut ? ` (${dv.ThoiLuongPhut} phút)` : ''}
+                  </span>
+                  <span>{fmtMoney(dv.DonGiaApDung)}</span>
+                </div>
+              ))
+            ) : (
+              <div className="db-modal-row">
+                <span>Đang tải dịch vụ...</span>
+              </div>
+            )}
+          </div>
+
+          <div className="db-modal-box">
+            <div className="db-modal-row">
               <span>Tổng tiền dịch vụ</span>
               <span>{fmtMoney(inv.TongTienDV)}</span>
             </div>
@@ -246,10 +398,12 @@ export function InvoiceDetailModal({ invoice: initialInvoice, maLH, onClose }) {
               <span>Thành tiền hóa đơn</span>
               <strong>{fmtMoney(inv.ThanhTien)}</strong>
             </div>
-            <div className="db-modal-row">
-              <span>Tiền cọc đã trừ</span>
-              <span>− {fmtMoney(inv.TienCocDaTru)}</span>
-            </div>
+            {Number(inv.TienCocDaTru) > 0 && (
+              <div className="db-modal-row">
+                <span>Tiền cọc đã trừ</span>
+                <span>− {fmtMoney(inv.TienCocDaTru)}</span>
+              </div>
+            )}
             <div className="db-modal-row total">
               <span>Khách đã trả nốt</span>
               <span>{fmtMoney(inv.SoTienConLai)}</span>
@@ -731,6 +885,352 @@ export function BarberFormModal({ barber, onClose, onSuccess }) {
           </button>
         </div>
       </form>
+    </ModalShell>
+  );
+}
+
+const TIER_LABELS = {
+  THUONG: 'Thường',
+  BAC: 'Bạc',
+  VANG: 'Vàng',
+  VIP: 'VIP',
+};
+
+export function WalkInInvoiceModal({ onClose, onSuccess }) {
+  const [catalog, setCatalog] = useState({
+    services: [],
+    barbers: [],
+    loading: true,
+    error: '',
+  });
+  const [soDienThoai, setSoDienThoai] = useState('');
+  const [hoTen, setHoTen] = useState('');
+  const [customer, setCustomer] = useState(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [maTho, setMaTho] = useState('');
+  const [dichVu, setDichVu] = useState([]);
+  const [phuongThuc, setPhuongThuc] = useState('TIENMAT');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [preview, setPreview] = useState(null);
+  const idempotencyKeyRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.get('/services'), api.get('/barbers')])
+      .then(([servicesRes, barbersRes]) => {
+        if (cancelled) return;
+        const services = Array.isArray(servicesRes.data) ? servicesRes.data : [];
+        const barbers = Array.isArray(barbersRes.data) ? barbersRes.data : [];
+        setCatalog({ services, barbers, loading: false, error: '' });
+        if (barbers.length > 0) setMaTho(String(barbers[0].MaTho));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setCatalog({
+          services: [],
+          barbers: [],
+          loading: false,
+          error: errMsg(err),
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLookup = async () => {
+    setError('');
+    setCustomer(null);
+    setHoTen('');
+    setLookupLoading(true);
+    try {
+      const { data } = await api.get('/staff/invoices/customer', {
+        params: { sdt: soDienThoai.trim() },
+      });
+      setCustomer(data);
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const createWalkInInvoice = async () => {
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        globalThis.crypto?.randomUUID?.() ||
+        `walkin-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+    const { data } = await api.post('/staff/invoices/walk-in', {
+      soDienThoai: soDienThoai.trim(),
+      hoTen: customer.found ? undefined : hoTen.trim(),
+      maTho,
+      dichVu,
+      phuongThuc,
+    }, {
+      headers: { 'Idempotency-Key': idempotencyKeyRef.current },
+    });
+    onSuccess(data);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!customer) {
+      setError('Vui lòng tra cứu số điện thoại khách hàng trước.');
+      return;
+    }
+    if (dichVu.length === 0 || !maTho) {
+      setError('Vui lòng chọn thợ và ít nhất một dịch vụ.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (phuongThuc === 'CHUYENKHOAN_QR') {
+        const { data: paymentPreview } = await api.post(
+          '/staff/invoices/walk-in/preview',
+          { soDienThoai: soDienThoai.trim(), dichVu }
+        );
+        if (Number(paymentPreview.canThanhToan) !== 0) {
+          if (!paymentPreview.qr) {
+            setError('Chưa cấu hình tài khoản ngân hàng VietQR');
+            return;
+          }
+          setPreview(paymentPreview);
+          return;
+        }
+      }
+      await createWalkInInvoice();
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleQrConfirm = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      await createWalkInInvoice();
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleService = (serviceId) => {
+    idempotencyKeyRef.current = null;
+    setDichVu((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((id) => id !== serviceId)
+        : prev.length < 10
+          ? [...prev, serviceId]
+          : prev
+    );
+  };
+
+  const nameMissingForCash =
+    customer &&
+    !customer.found &&
+    phuongThuc === 'TIENMAT' &&
+    (hoTen.trim().length < 2 || hoTen.trim().length > 100);
+  const canSubmit =
+    !catalog.loading &&
+    !catalog.error &&
+    !submitting &&
+    Boolean(customer) &&
+    Boolean(maTho) &&
+    dichVu.length > 0 &&
+    !nameMissingForCash;
+
+  return (
+    <ModalShell title="Tạo hóa đơn tại quầy" onClose={onClose}>
+      {preview ? (
+        <QrPaymentStep
+          preview={preview}
+          submitting={submitting}
+          error={error}
+          onBack={() => {
+            setPreview(null);
+            setError('');
+          }}
+          onConfirm={handleQrConfirm}
+        />
+      ) : (
+        <form onSubmit={handleSubmit}>
+        {catalog.loading ? (
+          <div className="db-empty-cell">Đang tải dịch vụ và thợ...</div>
+        ) : catalog.error ? (
+          <div className="db-error-banner">{catalog.error}</div>
+        ) : (
+          <>
+            <div className="db-form-grid">
+              <div className="db-field">
+                <label htmlFor="walkin-phone">Số điện thoại khách hàng *</label>
+                <div className="db-form-row-2">
+                  <input
+                    id="walkin-phone"
+                    className="db-input"
+                    value={soDienThoai}
+                    onChange={(e) => {
+                      idempotencyKeyRef.current = null;
+                      setSoDienThoai(e.target.value);
+                      setCustomer(null);
+                    }}
+                    placeholder="0900000000"
+                    inputMode="numeric"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="db-btn db-btn-outline"
+                    onClick={handleLookup}
+                    disabled={lookupLoading || submitting}
+                  >
+                    {lookupLoading ? 'Đang tra cứu...' : 'Tra cứu'}
+                  </button>
+                </div>
+              </div>
+
+              {customer?.found ? (
+                <div className="db-modal-box">
+                  <div className="db-modal-row">
+                    <span>Khách hàng</span>
+                    <strong>{customer.hoTen}</strong>
+                  </div>
+                  <div className="db-modal-row">
+                    <span>Hạng thành viên</span>
+                    <span>
+                      {TIER_LABELS[customer.hangThanhVien] || customer.hangThanhVien || 'Đồng'}
+                    </span>
+                  </div>
+                  <div className="db-cell-sub">
+                    Ưu đãi thành viên được áp dụng tự động khi lập hóa đơn.
+                  </div>
+                </div>
+              ) : customer && (
+                <div className="db-field">
+                  <label htmlFor="walkin-name">Họ tên khách hàng mới *</label>
+                  <input
+                    id="walkin-name"
+                    className="db-input"
+                    value={hoTen}
+                    onChange={(e) => {
+                      idempotencyKeyRef.current = null;
+                      setHoTen(e.target.value);
+                    }}
+                    minLength={2}
+                    maxLength={100}
+                    required={phuongThuc === 'TIENMAT'}
+                  />
+                  <div className="db-cell-sub">
+                    Khách hàng mới sẽ được tạo hồ sơ để lưu lịch sử dịch vụ.
+                  </div>
+                </div>
+              )}
+
+              <div className="db-field">
+                <label htmlFor="walkin-barber">Thợ phục vụ *</label>
+                <select
+                  id="walkin-barber"
+                  className="db-input"
+                  value={maTho}
+                  onChange={(e) => {
+                    idempotencyKeyRef.current = null;
+                    setMaTho(e.target.value);
+                  }}
+                  required
+                >
+                  <option value="">Chọn thợ</option>
+                  {catalog.barbers.map((barber) => (
+                    <option key={barber.MaTho} value={barber.MaTho}>
+                      {barber.HoTen}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="db-field">
+                <label>Dịch vụ (tối đa 10) *</label>
+                <div className="db-radio-list">
+                  {catalog.services.map((service) => (
+                    <label
+                      className={`db-radio-option ${dichVu.includes(service.MaDV) ? 'selected' : ''}`}
+                      key={service.MaDV}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={dichVu.includes(service.MaDV)}
+                        onChange={() => toggleService(service.MaDV)}
+                        disabled={!dichVu.includes(service.MaDV) && dichVu.length >= 10}
+                      />
+                      <div>
+                        <div className="db-cell-main">{service.TenDV}</div>
+                        <div className="db-cell-sub">
+                          {fmtMoney(service.DonGia)} · {service.ThoiLuongPhut} phút
+                        </div>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="db-field">
+                <label>Phương thức thanh toán *</label>
+                <div className="db-radio-list">
+                  {Object.entries(PAYMENT_METHOD_LABELS).map(([method, label]) => (
+                    <label
+                      className={`db-radio-option ${phuongThuc === method ? 'selected' : ''}`}
+                      key={method}
+                    >
+                      <input
+                        type="radio"
+                        name="walkin-payment"
+                        value={method}
+                        checked={phuongThuc === method}
+                        onChange={() => {
+                          idempotencyKeyRef.current = null;
+                          setPhuongThuc(method);
+                        }}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {error && <div className="db-error-banner">{error}</div>}
+
+        <div className="db-modal-actions">
+          <button
+            type="button"
+            className="db-btn db-btn-outline"
+            onClick={onClose}
+            disabled={submitting}
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            className="db-btn db-btn-primary"
+            disabled={!canSubmit}
+          >
+            {submitting
+              ? 'Đang xử lý...'
+              : phuongThuc === 'CHUYENKHOAN_QR'
+                ? 'Hiện mã QR thanh toán'
+                : 'Tạo hóa đơn'}
+          </button>
+        </div>
+        </form>
+      )}
     </ModalShell>
   );
 }

@@ -51,13 +51,49 @@ async function getBookingForInvoice(maLH) {
   return rows[0] || null;
 }
 
+async function getBookingPreviewData(maLH) {
+  const rows = await query(
+    `
+    SELECT
+      l.MaLH,
+      l.TrangThaiLH,
+      l.TienCoc,
+      l.TrangThaiCoc,
+      kh.HangThanhVien,
+      (SELECT IFNULL(SUM(DonGiaApDung), 0) FROM CHITIET_LICHHEN WHERE MaLH = l.MaLH) AS TongTienDV,
+      EXISTS(SELECT 1 FROM HOADON WHERE MaLH = l.MaLH) AS DaCoHoaDon
+    FROM LICHHEN l
+    JOIN KHACHHANG kh ON kh.MaKH = l.MaKH
+    WHERE l.MaLH = ?
+    `,
+    [maLH]
+  );
+  return rows[0] || null;
+}
+
 async function createInvoice(maLH, nvThuNgan, phuongThuc) {
   await query('CALL sp_LapHoaDon(?, ?, ?)', [maLH, nvThuNgan, phuongThuc]);
 }
 
+// Danh sách dịch vụ khách đã chọn trong lịch hẹn
+async function getServicesByBooking(maLH) {
+  return query(
+    `SELECT dv.TenDV, ct.DonGiaApDung, ct.ThoiLuongPhut
+       FROM CHITIET_LICHHEN ct
+       JOIN DICHVU dv ON dv.MaDV = ct.MaDV
+      WHERE ct.MaLH = ?
+      ORDER BY ct.MaCTLH`,
+    [maLH]
+  );
+}
+
 async function getInvoiceByBooking(maLH) {
   const rows = await query(`${INVOICE_SELECT} WHERE h.MaLH = ?`, [maLH]);
-  return rows[0] || null;
+  const invoice = rows[0] || null;
+  if (invoice) {
+    invoice.DanhSachDV = await getServicesByBooking(maLH);
+  }
+  return invoice;
 }
 
 async function listInvoices({ from, to }) {
@@ -82,6 +118,7 @@ async function listInvoices({ from, to }) {
 
 module.exports = {
   getBookingForInvoice,
+  getBookingPreviewData,
   createInvoice,
   getInvoiceByBooking,
   listInvoices,

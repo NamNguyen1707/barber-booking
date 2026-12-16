@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import {
   CreateInvoiceModal,
   InvoiceDetailModal,
+  WalkInInvoiceModal,
 } from '../../components/admin/AdminModals';
 import { fmtDate, fmtMoney } from '../../utils/format';
 import {
@@ -43,6 +44,7 @@ export default function Invoices() {
 
   const [createBooking, setCreateBooking] = useState(null);
   const [detailInvoice, setDetailInvoice] = useState(null);
+  const [showWalkIn, setShowWalkIn] = useState(false);
 
   const fetchInvoicesBundle = useCallback(() => {
     const params = {};
@@ -146,9 +148,14 @@ export default function Invoices() {
       <header className="db-page-head">
         <div>
           <h1 className="db-page-title">Hóa đơn</h1>
-          <p className="db-page-sub">
-            Hóa đơn đã lập không thể sửa hoặc xóa.
-          </p>
+          <button
+            type="button"
+            className="db-btn db-btn-primary"
+            style={{ marginTop: 8 }}
+            onClick={() => setShowWalkIn(true)}
+          >
+            + Tạo hóa đơn tại quầy
+          </button>
         </div>
 
         <div className="db-filter-row" style={{ marginBottom: 0 }}>
@@ -417,7 +424,16 @@ export default function Invoices() {
           }}
         />
       )}
-
+       {showWalkIn && (
+        <WalkInInvoiceModal
+          onClose={() => setShowWalkIn(false)}
+          onSuccess={(createdInv) => {
+            setShowWalkIn(false);
+            silentRefetch();
+            setDetailInvoice(createdInv);
+          }}
+        />
+      )}
       {detailInvoice && (
         <InvoiceDetailModal
           invoice={detailInvoice}

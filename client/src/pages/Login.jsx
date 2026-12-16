@@ -51,11 +51,11 @@ export default function Login() {
 
     const rawAccount = account.trim();
     if (!rawAccount) {
-      setError('Please enter your email or phone number.');
+      setError('Vui lòng nhập email hoặc số điện thoại.');
       return;
     }
     if (!password) {
-      setError('Please enter your password.');
+      setError('Vui lòng nhập mật khẩu.');
       return;
     }
 
@@ -77,16 +77,16 @@ export default function Login() {
 
   return (
     <AuthLayout
-      brandTitle="Welcome back."
-      brandDescription="Sign in to see your upcoming appointments, rebook your favorite artisan, and manage your reservations."
-      formTitle="Sign in"
-      formSubtitle="Enter your details to continue."
+      brandTitle="Chào mừng trở lại."
+      brandDescription="Đăng nhập để xem lịch hẹn sắp tới, đặt lại với thợ quen và quản lý lịch hẹn của bạn."
+      formTitle="Đăng nhập"
+      formSubtitle="Nhập thông tin để tiếp tục."
       error={error}
-      googleLabel="Continue with Google"
+      googleLabel="Tiếp tục với Google"
       onGoogleClick={google.triggerGoogle}
       googleDisabled={loading}
-      switchPrompt="New to GENT CUT?"
-      switchLinkText="Create account"
+      switchPrompt="Chưa có tài khoản?"
+      switchLinkText="Đăng ký"
       switchTo="/register"
       switchState={location.state}
     >
@@ -97,19 +97,19 @@ export default function Login() {
           onPhoneChange={google.setGooglePhone}
           onSubmit={google.submitPhone}
           loading={loading}
-          submitLabel="COMPLETE SIGN IN"
+          submitLabel="HOÀN TẤT ĐĂNG NHẬP"
         />
       ) : (
         <form onSubmit={handleSubmit} noValidate>
           <div className="auth-field">
             <label className="auth-label" htmlFor="signin-account">
-              EMAIL OR PHONE NUMBER
+              EMAIL HOẶC SỐ ĐIỆN THOẠI
             </label>
             <input
               id="signin-account"
               className="auth-input"
               type="text"
-              placeholder="a.sterling@heritage.com"
+              placeholder="email@example.com hoặc 0912345678"
               value={account}
               onChange={(e) => setAccount(e.target.value)}
               required
@@ -122,12 +122,12 @@ export default function Login() {
             id="signin-password"
             value={password}
             onChange={setPassword}
-            placeholder="Your password"
+            placeholder="Mật khẩu"
             autoComplete="current-password"
           />
 
           <button type="submit" className="auth-submit-btn" disabled={loading}>
-            {loading ? 'SIGNING IN...' : 'SIGN IN'}
+            {loading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
           </button>
         </form>
       )}

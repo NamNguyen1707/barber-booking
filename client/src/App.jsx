@@ -24,9 +24,31 @@ function RequireAuth({ children }) {
   return children;
 }
 
-export default function App() {
+// Đã đăng nhập mà đang ở /login hoặc /register: quay lại trang khách định vào (nếu có)
+function RedirectIfLoggedIn({ children }) {
   const { user } = useAuth();
+  const location = useLocation();
 
+  if (!user) return children;
+
+  // Quản lý / thợ cắt: về trang làm việc của họ
+  const home = homeRouteFor(user);
+  if (home !== '/') return <Navigate to={home} replace />;
+
+  // Khách: quay lại trang đang định vào, ví dụ /booking?barber=3
+  const from = location.state?.from;
+  let back =
+    typeof from === 'string'
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ''}`
+        : '/';
+  if (back.startsWith('/login') || back.startsWith('/register')) back = '/';
+
+  return <Navigate to={back} replace />;
+}
+
+export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
@@ -50,11 +72,19 @@ export default function App() {
       <Route path="/admin/barbers" element={<BarbersAdmin />} />
       <Route
         path="/login"
-        element={user ? <Navigate to={homeRouteFor(user)} replace /> : <Login />}
+        element={
+          <RedirectIfLoggedIn>
+            <Login />
+          </RedirectIfLoggedIn>
+        }
       />
       <Route
         path="/register"
-        element={user ? <Navigate to={homeRouteFor(user)} replace /> : <Register />}
+        element={
+          <RedirectIfLoggedIn>
+            <Register />
+          </RedirectIfLoggedIn>
+        }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -26,7 +26,7 @@ export function GoogleIcon() {
 }
 
 /**
- * Ô nhập mật khẩu kèm nút SHOW / HIDE trên hàng label.
+ * Ô nhập mật khẩu kèm nút ẨN / HIỆN trên hàng label.
  */
 export function PasswordField({ id, value, onChange, placeholder, autoComplete }) {
   const [visible, setVisible] = useState(false);
@@ -35,15 +35,15 @@ export function PasswordField({ id, value, onChange, placeholder, autoComplete }
     <div className="auth-field">
       <div className="auth-field-header">
         <label className="auth-label" htmlFor={id}>
-          PASSWORD
+          MẬT KHẨU
         </label>
         <button
           type="button"
           className="auth-password-toggle"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
         >
-          {visible ? 'HIDE' : 'SHOW'}
+          {visible ? 'ẨN' : 'HIỆN'}
         </button>
       </div>
       <input
@@ -67,11 +67,11 @@ export function GooglePhoneForm({ email, phone, onPhoneChange, onSubmit, loading
   return (
     <form onSubmit={onSubmit} noValidate>
       <p className="auth-form-subtitle" style={{ marginBottom: '1.25rem' }}>
-        Complete setup for <strong>{email}</strong> by adding your phone number.
+        Hoàn tất thiết lập cho <strong>{email}</strong> bằng cách thêm số điện thoại.
       </p>
       <div className="auth-field">
         <label className="auth-label" htmlFor="google-phone">
-          PHONE NUMBER
+          SỐ ĐIỆN THOẠI
         </label>
         <input
           id="google-phone"
@@ -86,14 +86,14 @@ export function GooglePhoneForm({ email, phone, onPhoneChange, onSubmit, loading
         />
       </div>
       <button type="submit" className="auth-submit-btn" disabled={loading}>
-        {loading ? 'CONTINUING...' : submitLabel}
+        {loading ? 'ĐANG XỬ LÝ...' : submitLabel}
       </button>
     </form>
   );
 }
 
 /**
- * Bố cục chia đôi màn hình dùng chung cho Sign in và Create account.
+ * Bố cục chia đôi màn hình dùng chung cho đăng nhập và đăng ký.
  */
 export default function AuthLayout({
   brandTitle,
@@ -122,7 +122,7 @@ export default function AuthLayout({
           <p className="auth-brand-desc">{brandDescription}</p>
         </div>
 
-        <div className="auth-brand-footer">© 2024 GENT CUT</div>
+        <div className="auth-brand-footer">© 2026 GENT CUT</div>
       </aside>
 
       <main className="auth-form-side">
@@ -139,7 +139,7 @@ export default function AuthLayout({
           {children}
 
           <div className="auth-divider">
-            <span>OR</span>
+            <span>HOẶC</span>
           </div>
 
           <button

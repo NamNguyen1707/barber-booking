@@ -42,25 +42,25 @@ export default function Register() {
 
     const cleanName = fullName.trim();
     if (!cleanName) {
-      setError('Please enter your full name.');
+      setError('Vui lòng nhập họ và tên.');
       return;
     }
 
     const raw9Digits = phoneNumber.replace(/\D/g, '').replace(/^0+/, '');
     if (!/^\d{9}$/.test(raw9Digits)) {
-      setError('Please enter all 9 digits after +84 (e.g. 912 345 678).');
+      setError('Vui lòng nhập đủ 9 số sau +84 (ví dụ 912 345 678).');
       return;
     }
     const cleanPhone = `0${raw9Digits}`;
 
     const cleanEmail = emailAddress.trim();
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Please enter a valid email address.');
+      setError('Email không hợp lệ.');
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError('Mật khẩu phải có ít nhất 6 ký tự.');
       return;
     }
 
@@ -82,16 +82,16 @@ export default function Register() {
 
   return (
     <AuthLayout
-      brandTitle="Your chair is waiting."
-      brandDescription="Create an account to choose your artisan, hold a time that suits you, and keep every appointment in one place."
-      formTitle="Create account"
-      formSubtitle="Fill in your details to start booking."
+      brandTitle="Đặt lịch cắt tóc dễ dàng."
+      brandDescription="Tạo tài khoản để chọn thợ, giữ giờ phù hợp và quản lý mọi lịch hẹn tại một nơi."
+      formTitle="Đăng ký"
+      formSubtitle="Điền thông tin để bắt đầu đặt lịch."
       error={error}
-      googleLabel="Sign up with Google"
+      googleLabel="Đăng ký bằng Google"
       onGoogleClick={google.triggerGoogle}
       googleDisabled={loading}
-      switchPrompt="Already have an account?"
-      switchLinkText="Sign in"
+      switchPrompt="Đã có tài khoản?"
+      switchLinkText="Đăng nhập"
       switchTo="/login"
       switchState={location.state}
     >
@@ -102,19 +102,19 @@ export default function Register() {
           onPhoneChange={google.setGooglePhone}
           onSubmit={google.submitPhone}
           loading={loading}
-          submitLabel="COMPLETE SIGN UP"
+          submitLabel="HOÀN TẤT ĐĂNG KÝ"
         />
       ) : (
         <form onSubmit={handleSubmit} noValidate>
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-fullname">
-              FULL NAME
+              HỌ VÀ TÊN
             </label>
             <input
               id="reg-fullname"
               className="auth-input"
               type="text"
-              placeholder="Alexander Sterling"
+              placeholder="Nguyễn Văn A"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
@@ -125,7 +125,7 @@ export default function Register() {
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-phone">
-              PHONE NUMBER
+              SỐ ĐIỆN THOẠI
             </label>
             <div className="auth-phone-row">
               <div className="auth-phone-prefix" aria-label="Mã quốc gia Việt Nam +84">
@@ -168,13 +168,13 @@ export default function Register() {
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-email">
-              EMAIL ADDRESS
+              EMAIL
             </label>
             <input
               id="reg-email"
               className="auth-input"
               type="email"
-              placeholder="a.sterling@heritage.com"
+              placeholder="email@example.com"
               value={emailAddress}
               onChange={(e) => setEmailAddress(e.target.value)}
               autoComplete="email"
@@ -185,12 +185,12 @@ export default function Register() {
             id="reg-password"
             value={password}
             onChange={setPassword}
-            placeholder="At least 8 characters"
+            placeholder="Ít nhất 6 ký tự"
             autoComplete="new-password"
           />
 
           <button type="submit" className="auth-submit-btn" disabled={loading}>
-            {loading ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
+            {loading ? 'ĐANG TẠO TÀI KHOẢN...' : 'ĐĂNG KÝ'}
           </button>
         </form>
       )}

@@ -18,6 +18,15 @@ async function getByBooking(req, res, next) {
   }
 }
 
+async function preview(req, res, next) {
+  try {
+    const data = await invoiceService.preview(req.params.maLH);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function create(req, res, next) {
   try {
     const data = await invoiceService.create(req.user, req.body);
@@ -27,4 +36,4 @@ async function create(req, res, next) {
   }
 }
 
-module.exports = { list, getByBooking, create };
+module.exports = { list, getByBooking, preview, create };
