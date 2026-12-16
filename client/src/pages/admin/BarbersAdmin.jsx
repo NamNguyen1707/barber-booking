@@ -339,14 +339,6 @@ export default function BarbersAdmin() {
                           >
                             Xóa
                           </button>
-                          <button
-                            type="button"
-                            className="db-btn db-btn-sm db-btn-danger-outline"
-                            disabled={isBusy}
-                            onClick={() => handleDelete(b)}
-                          >
-                            Xóa
-                          </button>
                         </div>
                       </td>
                     </tr>
