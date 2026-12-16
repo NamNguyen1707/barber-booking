@@ -14,6 +14,7 @@ router.delete('/services/:id', c.deleteService);
 router.get('/barbers', c.listBarbers);
 router.post('/barbers', c.createBarber);
 router.put('/barbers/:id', c.updateBarber);
+router.patch('/barbers/:id/status', c.setBarberStatus);
 router.delete('/barbers/:id', c.deleteBarber);
 
 module.exports = router;
