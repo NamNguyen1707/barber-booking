@@ -5,7 +5,7 @@ const { parseId, parseDate, vnNow } = require('../utils/helpers');
 
 const STATUSES = ['ChoXacNhan', 'DaXacNhan', 'DangPhucVu', 'HoanThanh', 'DaHuy'];
 const DEPOSIT_STATUSES = ['ChuaCoc', 'DaCoc', 'CanHoan', 'MatCoc'];
-const MANAGER_CAN_SET = ['DaXacNhan', 'DaHuy', 'DangPhucVu', 'HoanThanh'];
+const MANAGER_CAN_SET = ['DaXacNhan', 'DaHuy'];
 const BARBER_CAN_SET = ['DangPhucVu', 'HoanThanh'];
 
 function formatBookingForStaff(b) {

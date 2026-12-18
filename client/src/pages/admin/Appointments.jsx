@@ -595,16 +595,7 @@ function AppointmentsContent({ refreshPendingCount }) {
 
                           {b.TrangThaiLH === 'DaXacNhan' && (
                             <>
-                              <button
-                                type="button"
-                                className="db-btn db-btn-sm db-btn-outline"
-                                disabled={isBusy}
-                                onClick={() => handleStatusChange(b, 'DangPhucVu')}
-                              >
-                                {busyAction === 'DangPhucVu'
-                                  ? 'Đang xử lý...'
-                                  : 'Bắt đầu phục vụ'}
-                              </button>
+                              <span className="db-cell-sub">Chờ thợ bắt đầu</span>
                               {isManager && (
                                 <button
                                   type="button"
@@ -619,16 +610,7 @@ function AppointmentsContent({ refreshPendingCount }) {
                           )}
 
                           {b.TrangThaiLH === 'DangPhucVu' && (
-                            <button
-                              type="button"
-                              className="db-btn db-btn-sm db-btn-primary"
-                              disabled={isBusy}
-                              onClick={() => handleStatusChange(b, 'HoanThanh')}
-                            >
-                              {busyAction === 'HoanThanh'
-                                ? 'Đang xử lý...'
-                                : 'Hoàn thành'}
-                            </button>
+                            <span className="db-cell-sub">Thợ đang phục vụ</span>
                           )}
 
                           {isManager &&
