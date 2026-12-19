@@ -79,7 +79,7 @@ CREATE TABLE THOCATTOC (
   MaND             INT NOT NULL,
   ChuyenMon        VARCHAR(150) NOT NULL,
   SoNamKN          INT NOT NULL DEFAULT 0,
-  AnhDaiDien       VARCHAR(255) NULL,
+  AnhDaiDien       MEDIUMTEXT NULL,   -- đường dẫn ảnh hoặc ảnh tải lên dạng data URL
   TrangThaiLamViec VARCHAR(20) NOT NULL DEFAULT 'DANGLAMVIEC',
   CONSTRAINT uq_tho_nd UNIQUE (MaND),
   CONSTRAINT fk_tho_nd FOREIGN KEY (MaND) REFERENCES NGUOIDUNG(MaND),

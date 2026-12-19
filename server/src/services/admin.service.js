@@ -6,6 +6,22 @@ const { str, parseId } = require('../utils/helpers');
 
 const LOAI_DV = ['CatGoi', 'UonToc', 'NhuomToc', 'Combo'];
 const TT_THO = ['DANGLAMVIEC', 'DANGHIVIEC'];
+const MAX_AVATAR_LEN = 600 * 1024; // ảnh tải lên đã được thu nhỏ ở trình duyệt, thường chỉ vài chục KB
+
+// Ảnh đại diện: đường dẫn/URL (<= 255 ký tự) hoặc ảnh tải lên dạng data URL (jpeg/png/webp)
+function cleanAvatar(v) {
+  const s = str(v);
+  if (!s) return s;
+  if (s.startsWith('data:')) {
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) {
+      throw new AppError('Ảnh không hợp lệ, chỉ nhận JPG, PNG hoặc WEBP', 400);
+    }
+    if (s.length > MAX_AVATAR_LEN) throw new AppError('Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn', 400);
+    return s;
+  }
+  if (s.length > 255) throw new AppError('Đường dẫn ảnh quá dài', 400);
+  return s;
+}
 
 /* ---------- Dịch vụ ---------- */
 function validateService(d, isCreate) {
@@ -79,7 +95,7 @@ async function createBarber(body) {
 
   const hash = await bcrypt.hash(b.matKhau, 10);
   const maTho = await repo.createBarber(
-    { hoTen, soDienThoai: sdt, email, chuyenMon, soNamKN, anhDaiDien: str(b.anhDaiDien) },
+    { hoTen, soDienThoai: sdt, email, chuyenMon, soNamKN, anhDaiDien: cleanAvatar(b.anhDaiDien) },
     hash
   );
   // Sinh ca làm việc mặc định để khách đặt được ngay (RB04)
@@ -99,7 +115,7 @@ async function updateBarber(idRaw, body) {
     if (!Number.isInteger(d.soNamKN) || d.soNamKN < 0) throw new AppError('Số năm kinh nghiệm không hợp lệ', 400);
   }
   if (b.email !== undefined) d.email = str(b.email);
-  if (b.anhDaiDien !== undefined) d.anhDaiDien = str(b.anhDaiDien);
+  if (b.anhDaiDien !== undefined) d.anhDaiDien = cleanAvatar(b.anhDaiDien);
   await repo.updateBarber(id, d);
   return repo.getBarberById(id);
 }

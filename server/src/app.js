@@ -8,7 +8,7 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // chạy sau proxy của Render để lấy đúng IP khách
 app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' })); // ảnh đại diện thợ gửi dạng base64
 
 app.get('/api/health', async (req, res) => {
   try {

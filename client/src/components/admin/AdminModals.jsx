@@ -683,6 +683,31 @@ export function ServiceFormModal({ service, onClose, onSuccess }) {
   );
 }
 
+/* Thu nhỏ ảnh ở trình duyệt (tối đa 480px, JPEG) để lưu thẳng vào DB, không cần đường dẫn */
+function resizeImageToDataUrl(file, maxSide = 480, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Không đọc được ảnh'));
+    };
+    img.src = url;
+  });
+}
+
 /* ==========================================================================
    4B. POPUP THÊM / SỬA THỢ CẮT TÓC
    ========================================================================== */
@@ -697,6 +722,24 @@ export function BarberFormModal({ barber, onClose, onSuccess }) {
     barber?.SoNamKN !== undefined && barber?.SoNamKN !== null ? String(barber.SoNamKN) : '3'
   );
   const [anhDaiDien, setAnhDaiDien] = useState(barber?.AnhDaiDien || '');
+  const [anhChanged, setAnhChanged] = useState(false);
+
+  const handlePickImage = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Vui lòng chọn một file ảnh (JPG, PNG hoặc WEBP).');
+      return;
+    }
+    try {
+      setError('');
+      setAnhDaiDien(await resizeImageToDataUrl(file));
+      setAnhChanged(true);
+    } catch {
+      setError('Không đọc được ảnh này, vui lòng chọn ảnh khác.');
+    }
+  };
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -736,7 +779,7 @@ export function BarberFormModal({ barber, onClose, onSuccess }) {
             email: email.trim() || null,
             chuyenMon: chuyenMon.trim(),
             soNamKN: years,
-            anhDaiDien: anhDaiDien.trim() || null,
+            ...(anhChanged ? { anhDaiDien } : {}),
           }
         : {
             hoTen: hoTen.trim(),
@@ -745,7 +788,7 @@ export function BarberFormModal({ barber, onClose, onSuccess }) {
             email: email.trim() || null,
             chuyenMon: chuyenMon.trim(),
             soNamKN: years,
-            anhDaiDien: anhDaiDien.trim() || null,
+            anhDaiDien: anhDaiDien || null,
           };
 
       const { data } = isEdit
@@ -854,14 +897,42 @@ export function BarberFormModal({ barber, onClose, onSuccess }) {
           </div>
 
           <div className="db-field">
-            <label htmlFor="brb-avatar">Đường dẫn ảnh đại diện</label>
-            <input
-              id="brb-avatar"
-              className="db-input"
-              value={anhDaiDien}
-              onChange={(e) => setAnhDaiDien(e.target.value)}
-              placeholder="/img/tho/khang.jpg"
-            />
+            <label htmlFor="brb-avatar">Ảnh đại diện</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div
+                style={{
+                  width: 72,
+                  height: 86,
+                  flexShrink: 0,
+                  background: '#efe9dd',
+                  border: '1px solid #e7e1d6',
+                  overflow: 'hidden',
+                }}
+              >
+                {anhDaiDien && (
+                  <img
+                    src={anhDaiDien}
+                    alt="Ảnh đại diện"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                )}
+              </div>
+              <div>
+                <input
+                  id="brb-avatar"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePickImage}
+                  style={{ display: 'none' }}
+                />
+                <label htmlFor="brb-avatar" className="db-btn db-btn-sm db-btn-outline">
+                  {anhDaiDien ? 'Đổi ảnh' : 'Chọn ảnh'}
+                </label>
+                <div className="db-cell-sub" style={{ marginTop: '0.35rem' }}>
+                  Chọn ảnh từ máy, hệ thống tự thu nhỏ khi tải lên.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
