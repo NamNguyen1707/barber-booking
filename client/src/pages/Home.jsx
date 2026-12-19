@@ -8,6 +8,7 @@ import {
   SERVICE_DESCRIPTIONS,
   getServiceDescription,
 } from '../utils/serviceDescriptions';
+import { getBarberStyles } from '../utils/barberStyles';
 import './Home.css';
 
 const FEATURED_COMBO_ORDER = ['the regular', 'the signature', 'the ultimate'];
@@ -125,6 +126,31 @@ const FALLBACK_BARBERS = [
     AnhDaiDien: '/img/tho/bao.jpg',
   },
 ];
+
+function BarberStyles({ hoTen }) {
+  const [failed, setFailed] = useState([]);
+  const styles = getBarberStyles(hoTen).filter((s) => !failed.includes(s.image));
+  if (styles.length === 0) return null;
+
+  return (
+    <div className="home-styles">
+      <p className="home-styles-title">Kiểu tóc nổi bật</p>
+      <div className="home-styles-grid">
+        {styles.map((s) => (
+          <figure key={s.image} className="home-style-item">
+            <img
+              src={s.image}
+              alt={s.name}
+              loading="lazy"
+              onError={() => setFailed((prev) => [...prev, s.image])}
+            />
+            <figcaption>{s.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function PhotoBox({ src, fallbackSrc, placeholderText = '', alt, className }) {
   const [failedUrls, setFailedUrls] = useState([]);
@@ -432,6 +458,8 @@ export default function Home() {
                   <p className="home-modal-role">{specialty}</p>
                   <p className="home-modal-exp">{years} năm kinh nghiệm</p>
                   <p className="home-modal-bio">{bio}</p>
+
+                  <BarberStyles key={selectedBarber.MaTho} hoTen={selectedBarber.HoTen} />
 
                   <div className="home-modal-actions">
                     <Link

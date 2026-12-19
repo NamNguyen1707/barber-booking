@@ -717,3 +717,44 @@
     min-width: 0;
   }
 }
+
+/* Kiểu tóc nổi bật trong popup thợ */
+.home-styles {
+  margin: 0 0 1.5rem 0;
+}
+
+.home-styles-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8b6b1d;
+  margin: 0 0 0.6rem 0;
+}
+
+.home-styles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.home-style-item {
+  margin: 0;
+  min-width: 0;
+}
+
+.home-style-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  object-fit: cover;
+  border-radius: 2px;
+  background-color: #efe9dd;
+}
+
+.home-style-item figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #4b453e;
+}
