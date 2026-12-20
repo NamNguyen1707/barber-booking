@@ -758,3 +758,21 @@
   line-height: 1.35;
   color: #4b453e;
 }
+
+/* Popup thợ: kiểu tóc + nút nằm rộng hết thẻ, không để trống dưới ảnh */
+.home-modal-card > .home-styles {
+  margin: 1.5rem 0 1.5rem 0;
+}
+.home-modal-card .home-styles-grid {
+  gap: 0.75rem;
+}
+.home-modal-card .home-style-item img {
+  aspect-ratio: 1 / 1;
+}
+.home-modal-card .home-style-item figcaption {
+  text-align: center;
+  font-size: 0.78rem;
+}
+.home-modal-body .home-modal-bio {
+  margin-bottom: 0;
+}
