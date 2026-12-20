@@ -180,12 +180,21 @@ function AppointmentsContent({ refreshPendingCount }) {
       });
   }, [buildBookingParams, isManager]);
 
-  // Tự làm mới danh sách mỗi 30 giây khi tab đang mở
+  // Tự làm mới danh sách mỗi 10 giây khi tab đang mở, và ngay khi quay lại tab
   useEffect(() => {
     const id = setInterval(() => {
       if (document.visibilityState === 'visible') silentRefetch();
-    }, 30000);
-    return () => clearInterval(id);
+    }, 10000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') silentRefetch();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
   }, [silentRefetch]);
 
   const loading = dataState.key !== filterKey;

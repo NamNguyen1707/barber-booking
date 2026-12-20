@@ -92,7 +92,10 @@ function pickStart(nowMin, tongTL) {
 async function create(user, body, rawIdempotencyKey) {
   const b = body || {};
   const requestKey = typeof rawIdempotencyKey === 'string' ? rawIdempotencyKey.trim() : '';
-  if (rawIdempotencyKey && (!requestKey || requestKey.length > 128)) {
+  if (!requestKey) {
+    throw new AppError('Thiếu Idempotency-Key (chống tạo trùng hóa đơn)', 400);
+  }
+  if (requestKey.length > 128) {
     throw new AppError('Idempotency-Key không hợp lệ', 400);
   }
 
