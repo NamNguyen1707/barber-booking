@@ -9,6 +9,7 @@ const INVOICE_SELECT = `
     h.NgayThanhToan,
     h.TongTienDV,
     h.GiamGia,
+    h.HangThanhVienApDung,
     h.ThanhTien,
     h.TienCocDaTru,
     h.SoTienConLai,

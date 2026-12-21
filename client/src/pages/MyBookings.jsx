@@ -9,6 +9,12 @@ import './MyBookings.css';
 
 const dateOnly = (val) => (val ? String(val).slice(0, 10) : '');
 const hhmm = (val) => (val ? String(val).slice(0, 5) : '—');
+const MEMBER_TIER_LABELS = {
+  THUONG: 'Thường',
+  BAC: 'Bạc',
+  VANG: 'Vàng',
+  VIP: 'VIP',
+};
 
 function readLocalRefundedIds() {
   try {
@@ -332,6 +338,10 @@ export default function MyBookings() {
                       </h2>
                       <p className="myb-meta">
                         Thợ: <strong>{b.ThoCat || '—'}</strong>
+                      </p>
+                      <p className="myb-meta">
+                        Hạng thành viên:{' '}
+                        <strong>{MEMBER_TIER_LABELS[b.HangKhach] || 'Thường'}</strong>
                       </p>
                       <p className="myb-meta">
                         <strong>{fmtDate(b.NgayHen)}</strong>, {startHHMM} –{' '}

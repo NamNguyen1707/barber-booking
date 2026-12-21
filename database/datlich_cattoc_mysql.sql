@@ -130,6 +130,7 @@ CREATE TABLE LICHHEN (
   TrangThaiLH     VARCHAR(25) NOT NULL DEFAULT 'ChoXacNhan',
   TrangThaiCoc    VARCHAR(20) NOT NULL DEFAULT 'ChuaCoc',
   NgayTaoLH       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayHuy         DATETIME NULL,
   CONSTRAINT fk_lh_kh  FOREIGN KEY (MaKH)  REFERENCES KHACHHANG(MaKH),
   CONSTRAINT fk_lh_tho FOREIGN KEY (MaTho) REFERENCES THOCATTOC(MaTho),
   CONSTRAINT ck_lh_gio CHECK (GioBatDau >= '08:30:00' AND GioBatDau <= '22:00:00'
@@ -167,6 +168,7 @@ CREATE TABLE HOADON (
   NgayThanhToan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   TongTienDV    DECIMAL(12,0) NOT NULL,
   GiamGia       DECIMAL(12,0) NOT NULL DEFAULT 0,
+  HangThanhVienApDung VARCHAR(20) NULL,
   ThanhTien     DECIMAL(12,0) NOT NULL,
   TienCocDaTru  DECIMAL(12,0) NOT NULL,
   SoTienConLai  DECIMAL(12,0) NOT NULL,
@@ -372,6 +374,13 @@ BEGIN
   CALL sp_chk_lichhen(OLD.MaLH, NEW.MaKH, NEW.MaTho, NEW.NgayHen, NEW.GioBatDau, NEW.GioKetThucDK,
                       NEW.TongThoiLuong, NEW.TrangThaiLH,
                       IF(NEW.MaTho <> OLD.MaTho OR NEW.MaKH <> OLD.MaKH, 1, 0));
+END$$
+
+CREATE TRIGGER trg_lh_cancel_timestamp BEFORE UPDATE ON LICHHEN FOR EACH ROW
+BEGIN
+  IF OLD.TrangThaiLH <> 'DaHuy' AND NEW.TrangThaiLH = 'DaHuy' THEN
+    SET NEW.NgayHuy = CURRENT_TIMESTAMP;
+  END IF;
 END$$
 
 CREATE TRIGGER trg_ct_check BEFORE INSERT ON CHITIET_LICHHEN FOR EACH ROW
@@ -583,6 +592,7 @@ BEGIN
   DECLARE v_pct DECIMAL(4,2) DEFAULT 0;
   DECLARE v_giam DECIMAL(12,0) DEFAULT 0;
   DECLARE v_coc DECIMAL(12,0) DEFAULT 0;
+  DECLARE v_hang VARCHAR(20) DEFAULT 'THUONG';
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
   BEGIN
     ROLLBACK;
@@ -597,8 +607,9 @@ BEGIN
              WHEN 'VANG' THEN 0.10
              WHEN 'VIP'  THEN 0.10
              ELSE 0
-           END
-      INTO v_tt, v_coc, v_pct
+           END,
+           k.HangThanhVien
+      INTO v_tt, v_coc, v_pct, v_hang
       FROM LICHHEN l
       JOIN KHACHHANG k ON k.MaKH = l.MaKH
      WHERE l.MaLH = p_malh
@@ -613,8 +624,8 @@ BEGIN
 
     SET v_giam = ROUND(v_tong * IFNULL(v_pct, 0), 0);
     -- ThanhTien = TongTienDV - GiamGia; khách trả nốt SoTienConLai = ThanhTien - TienCocDaTru
-    INSERT INTO HOADON (MaLH, NVThuNgan, TongTienDV, GiamGia, ThanhTien, TienCocDaTru, SoTienConLai, PhuongThucTT)
-    VALUES (p_malh, p_nv, v_tong, v_giam, v_tong - v_giam, v_coc, v_tong - v_giam - v_coc, p_pt);
+    INSERT INTO HOADON (MaLH, NVThuNgan, TongTienDV, GiamGia, HangThanhVienApDung, ThanhTien, TienCocDaTru, SoTienConLai, PhuongThucTT)
+    VALUES (p_malh, p_nv, v_tong, v_giam, v_hang, v_tong - v_giam, v_coc, v_tong - v_giam - v_coc, p_pt);
   COMMIT;
 END$$
 

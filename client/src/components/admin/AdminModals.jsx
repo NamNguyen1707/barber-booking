@@ -9,6 +9,14 @@ import {
   isBookingOverdue,
 } from '../../utils/adminHelpers';
 
+const MEMBER_TIER_LABELS = {
+  THUONG: 'Thường',
+  BAC: 'Bạc',
+  VANG: 'Vàng',
+  VIP: 'VIP',
+};
+const MEMBER_TIER_DISCOUNTS = { BAC: 0.05, VANG: 0.1, VIP: 0.1 };
+
 function ModalShell({ title, subtitle, onClose, children }) {
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -136,7 +144,12 @@ export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
 
   const tongTienDV = Number(booking.TongTienTamTinh) || 0;
   const tienCoc = Number(booking.tienCoc ?? booking.TienCoc ?? 0);
-  const uocTinhConLai = Math.max(0, tongTienDV - tienCoc);
+  const tier = booking.HangKhach || 'THUONG';
+  const tierLabel = MEMBER_TIER_LABELS[tier] || MEMBER_TIER_LABELS.THUONG;
+  const discountRate = MEMBER_TIER_DISCOUNTS[tier] || 0;
+  const discountEstimate = Math.round(tongTienDV * discountRate);
+  const afterDiscountEstimate = tongTienDV - discountEstimate;
+  const uocTinhConLai = Math.max(0, afterDiscountEstimate - tienCoc);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -210,15 +223,18 @@ export function CreateInvoiceModal({ booking, onClose, onSuccess }) {
             <strong>{fmtMoney(tongTienDV)}</strong>
           </div>
           <div className="db-modal-row">
-            <span>Giảm giá hạng thành viên</span>
-            <span style={{ color: '#787169' }}>Tự động theo hạng khi chốt</span>
+            <span>
+              Giảm giá hạng thành viên {tierLabel}
+              {discountRate > 0 ? ` (${discountRate * 100}%)` : ''}
+            </span>
+            <span>− {fmtMoney(discountEstimate)}</span>
           </div>
           <div className="db-modal-row">
             <span>Tiền cọc đã trừ (30%)</span>
             <span>− {fmtMoney(tienCoc)}</span>
           </div>
           <div className="db-modal-row total">
-            <span>Khách cần trả nốt (trước giảm giá)</span>
+            <span>Khách cần trả nốt (tạm tính)</span>
             <span>{fmtMoney(uocTinhConLai)}</span>
           </div>
         </div>
@@ -391,7 +407,14 @@ export function InvoiceDetailModal({ invoice: initialInvoice, maLH, onClose }) {
               <span>{fmtMoney(inv.TongTienDV)}</span>
             </div>
             <div className="db-modal-row">
-              <span>Giảm giá hạng thành viên</span>
+              <span>
+                {inv.HangThanhVienApDung
+                  ? `Giảm giá hạng thành viên ${
+                      MEMBER_TIER_LABELS[inv.HangThanhVienApDung] ||
+                      MEMBER_TIER_LABELS.THUONG
+                    }`
+                  : 'Giảm giá hạng thành viên'}
+              </span>
               <span>− {fmtMoney(inv.GiamGia)}</span>
             </div>
             <div className="db-modal-row">

@@ -15,6 +15,8 @@ const BOOKING_SELECT = `
     l.TrangThaiLH,
     l.TrangThaiCoc,
     l.NgayTaoLH,
+    l.NgayHuy,
+    kh.HangThanhVien AS HangKhach,
     ndKh.HoTen AS KhachHang,
     ndKh.SoDienThoai AS SDTKhach,
     ndTho.HoTen AS ThoCat,
@@ -79,7 +81,7 @@ async function listForStaff({ date, status, maTho, trangThaiCoc }) {
   }
 
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  // Xem "Tất cả ngày": lịch mới đặt lên đầu. Xem 1 ngày cụ thể: theo giờ hẹn tăng dần.
+  // Keep the API's existing order; the barber schedule applies its own booking/cancellation order.
   const orderSql = date
     ? 'ORDER BY l.GioBatDau ASC, l.MaLH ASC'
     : 'ORDER BY l.NgayTaoLH DESC, l.MaLH DESC';

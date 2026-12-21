@@ -56,6 +56,11 @@ mysql -u root -p datlich_cattoc < database/datlich_cattoc_mysql.sql
 
 Nếu dùng MySQL Workbench: tạo database `datlich_cattoc`, chọn nó làm schema mặc định, mở file `database/datlich_cattoc_mysql.sql` và chạy toàn bộ.
 
+Nếu đang dùng database hiện có, chạy một lần migration
+`database/migrations/20261221_member_tier_and_booking_order.sql` trước khi cập nhật server.
+Migration giữ nguyên dữ liệu; các lịch đã hủy trước đó sẽ dùng thời điểm đặt làm mốc thay thế
+vì database cũ chưa lưu thời điểm hủy.
+
 ### 2. Chạy server
 ```bash
 cd server

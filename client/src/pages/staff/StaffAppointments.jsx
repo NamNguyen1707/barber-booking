@@ -88,12 +88,19 @@ function StaffAppointmentsContent({ refreshPendingCount }) {
   const loading = dataState.key !== selectedDate;
   const error = actionError || dataState.error;
 
-  // Sắp xếp lịch theo giờ bắt đầu tăng dần
+  // Xếp lịch chưa hủy theo thời điểm đặt; lịch hủy xếp sau theo thời điểm hủy.
   const sortedBookings = useMemo(() => {
     const list = Array.isArray(dataState.bookings) ? [...dataState.bookings] : [];
-    return list.sort((a, b) =>
-      String(a.GioBatDau || '').localeCompare(String(b.GioBatDau || ''))
-    );
+    return list.sort((a, b) => {
+      const aCancelled = a.TrangThaiLH === 'DaHuy';
+      const bCancelled = b.TrangThaiLH === 'DaHuy';
+      if (aCancelled !== bCancelled) return aCancelled ? 1 : -1;
+
+      const aTime = aCancelled ? a.NgayHuy || a.NgayTaoLH : a.NgayTaoLH;
+      const bTime = bCancelled ? b.NgayHuy || b.NgayTaoLH : b.NgayTaoLH;
+      const timeOrder = String(aTime || '').localeCompare(String(bTime || ''));
+      return timeOrder || Number(a.MaLH) - Number(b.MaLH);
+    });
   }, [dataState.bookings]);
 
   // Tính KPI (không hiển thị bất kỳ số tiền nào)
@@ -112,8 +119,16 @@ function StaffAppointmentsContent({ refreshPendingCount }) {
 
     const activeTotal = sortedBookings.filter((b) => b.TrangThaiLH !== 'DaHuy').length;
     const nextBooking =
-      sortedBookings.find((b) => b.TrangThaiLH === 'DaXacNhan') ||
-      sortedBookings.find((b) => b.TrangThaiLH === 'ChoXacNhan') ||
+      sortedBookings
+        .filter((b) => b.TrangThaiLH === 'DaXacNhan')
+        .sort((a, b) =>
+          String(a.GioBatDau || '').localeCompare(String(b.GioBatDau || ''))
+        )[0] ||
+      sortedBookings
+        .filter((b) => b.TrangThaiLH === 'ChoXacNhan')
+        .sort((a, b) =>
+          String(a.GioBatDau || '').localeCompare(String(b.GioBatDau || ''))
+        )[0] ||
       null;
 
     return {
