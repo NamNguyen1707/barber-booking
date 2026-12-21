@@ -10,6 +10,8 @@ UPDATE LICHHEN
 ALTER TABLE HOADON
   ADD COLUMN HangThanhVienApDung VARCHAR(20) NULL;
 
+DROP TRIGGER IF EXISTS trg_hd_update;
+
 -- A 5% discount uniquely identifies the Silver tier; other historical tiers are unknown.
 UPDATE HOADON
    SET HangThanhVienApDung = 'BAC'
@@ -24,6 +26,11 @@ BEGIN
   IF OLD.TrangThaiLH <> 'DaHuy' AND NEW.TrangThaiLH = 'DaHuy' THEN
     SET NEW.NgayHuy = CURRENT_TIMESTAMP;
   END IF;
+END$$
+
+CREATE TRIGGER trg_hd_update BEFORE UPDATE ON HOADON FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO = 50033, MESSAGE_TEXT = 'Không được chỉnh sửa hóa đơn đã thanh toán';
 END$$
 
 DROP PROCEDURE IF EXISTS sp_LapHoaDon$$
