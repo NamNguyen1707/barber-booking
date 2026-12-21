@@ -4,7 +4,8 @@ ALTER TABLE LICHHEN
 
 UPDATE LICHHEN
    SET NgayHuy = NgayTaoLH
- WHERE TrangThaiLH = 'DaHuy';
+ WHERE TrangThaiLH = 'DaHuy'
+   AND MaLH > 0;
 
 ALTER TABLE HOADON
   ADD COLUMN HangThanhVienApDung VARCHAR(20) NULL;
@@ -13,7 +14,8 @@ ALTER TABLE HOADON
 UPDATE HOADON
    SET HangThanhVienApDung = 'BAC'
  WHERE GiamGia > 0
-   AND GiamGia = ROUND(TongTienDV * 0.05, 0);
+   AND GiamGia = ROUND(TongTienDV * 0.05, 0)
+   AND MaHD > 0;
 
 DROP TRIGGER IF EXISTS trg_lh_cancel_timestamp;
 DELIMITER $$

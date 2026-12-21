@@ -56,10 +56,12 @@ mysql -u root -p datlich_cattoc < database/datlich_cattoc_mysql.sql
 
 Nếu dùng MySQL Workbench: tạo database `datlich_cattoc`, chọn nó làm schema mặc định, mở file `database/datlich_cattoc_mysql.sql` và chạy toàn bộ.
 
-Nếu đang dùng database hiện có, chạy một lần migration
+Nếu cài mới bằng `datlich_cattoc_mysql.sql`, không chạy migration vì schema đã có các thay đổi này.
+Nếu cập nhật database hiện có được tạo từ phiên bản cũ, hãy sao lưu rồi chạy một lần migration
 `database/migrations/20261221_member_tier_and_booking_order.sql` trước khi cập nhật server.
-Migration giữ nguyên dữ liệu; các lịch đã hủy trước đó sẽ dùng thời điểm đặt làm mốc thay thế
-vì database cũ chưa lưu thời điểm hủy.
+Migration giữ nguyên bản ghi hiện có; các lịch đã hủy trước đó sẽ dùng thời điểm đặt làm mốc thay thế
+vì database cũ chưa lưu thời điểm hủy. Các câu backfill dùng điều kiện khóa chính để tương thích với
+Safe Updates của MySQL Workbench.
 
 ### 2. Chạy server
 ```bash
