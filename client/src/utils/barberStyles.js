@@ -6,11 +6,11 @@ const IMAGE_EXT = 'jpg'; // nếu ảnh là .png hoặc .webp thì đổi ở đ
 
 const BARBER_STYLES = {
   khang: ['Undercut', 'Low Fade', 'Textured Crop'],
-  dung: ['Layer nam', 'Uốn Premlock', 'Nhuộm thời trang'],
-  khoi: ['Classic Side Part', 'Pompadour cổ điển', 'Cạo mặt khăn nóng'],
-  khoa: ['Taper Fade', 'Mid Fade', 'Tóc nam công sở'],
-  huy: ['Layer Side Part', 'Vuốt sáp Quiff', 'Side Part gọn gàng'],
-  luan: ['Uốn xoăn nhẹ', 'Nhuộm nâu khói', 'Phục hồi tóc'],
+  dung: ['Layer nam', 'Premlock', 'Two Block'],
+  khoi: ['Classic Side Part', 'Textured Fringe', 'Slick Back'],
+  khoa: ['Taper Fade', 'Mid Fade', 'Crew Cut'],
+  huy: ['Layer Side Part', 'Quiff', 'Comma Hair'],
+  luan: ['Wavy Perm', 'Blonde Crop', 'Curly Fringe'],
 };
 
 // "Trương Minh Khang" -> "khang"

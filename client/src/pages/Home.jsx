@@ -458,26 +458,26 @@ export default function Home() {
                   <p className="home-modal-role">{specialty}</p>
                   <p className="home-modal-exp">{years} năm kinh nghiệm</p>
                   <p className="home-modal-bio">{bio}</p>
-
-                  <BarberStyles key={selectedBarber.MaTho} hoTen={selectedBarber.HoTen} />
-
-                  <div className="home-modal-actions">
-                    <Link
-                      to={`/booking?barber=${selectedBarber.MaTho}`}
-                      className="home-modal-primary"
-                      onClick={() => setSelectedBarber(null)}
-                    >
-                      Đặt lịch với thợ này
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedBarber(null)}
-                      className="home-modal-secondary"
-                    >
-                      Đóng
-                    </button>
-                  </div>
                 </div>
+              </div>
+
+              <BarberStyles key={selectedBarber.MaTho} hoTen={selectedBarber.HoTen} />
+
+              <div className="home-modal-actions">
+                <Link
+                  to={`/booking?barber=${selectedBarber.MaTho}`}
+                  className="home-modal-primary"
+                  onClick={() => setSelectedBarber(null)}
+                >
+                  Đặt lịch với thợ này
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBarber(null)}
+                  className="home-modal-secondary"
+                >
+                  Đóng
+                </button>
               </div>
             </div>
           </div>
