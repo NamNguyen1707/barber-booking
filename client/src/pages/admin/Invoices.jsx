@@ -19,6 +19,7 @@ const PAGE_SIZE = 7;
 export default function Invoices() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
   const filterKey = `${from}|${to}`;
@@ -123,25 +124,40 @@ export default function Invoices() {
   );
   const error = dataState.error;
 
+  const filteredInvoices = useMemo(() => {
+    const phoneQuery = search.replace(/[\s.+-]/g, '');
+    if (!phoneQuery) return invoices;
+    return invoices.filter((inv) =>
+      String(inv.SDTKhach || '')
+        .replace(/[\s.+-]/g, '')
+        .includes(phoneQuery)
+    );
+  }, [invoices, search]);
+
   const pendingBookings = useMemo(
     () => completedBookings.filter((b) => !invoicedIds.has(b.MaLH)),
     [completedBookings, invoicedIds]
   );
 
   const totalRevenue = useMemo(
-    () => invoices.reduce((sum, inv) => sum + (Number(inv.ThanhTien) || 0), 0),
-    [invoices]
+    () =>
+      filteredInvoices.reduce(
+        (sum, inv) => sum + (Number(inv.ThanhTien) || 0),
+        0
+      ),
+    [filteredInvoices]
   );
 
-  const totalPages = Math.max(1, Math.ceil(invoices.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pagedInvoices = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
-    return invoices.slice(start, start + PAGE_SIZE);
-  }, [invoices, safePage]);
+    return filteredInvoices.slice(start, start + PAGE_SIZE);
+  }, [filteredInvoices, safePage]);
 
-  const startIdx = invoices.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const endIdx = Math.min(invoices.length, safePage * PAGE_SIZE);
+  const startIdx =
+    filteredInvoices.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const endIdx = Math.min(filteredInvoices.length, safePage * PAGE_SIZE);
 
   return (
     <DashboardLayout allowedRoles={['QUANLY', 'ADMIN']}>
@@ -191,6 +207,38 @@ export default function Invoices() {
                 setPage(1);
               }}
             />
+          </div>
+
+          <div className="db-filter-group">
+            <label className="db-filter-label" htmlFor="inv-search">
+              Tìm theo SĐT khách
+            </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <input
+                id="inv-search"
+                type="text"
+                inputMode="tel"
+                className="db-input db-input-search"
+                placeholder="Nhập số điện thoại..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="db-btn db-btn-sm db-btn-outline"
+                  onClick={() => {
+                    setSearch('');
+                    setPage(1);
+                  }}
+                >
+                  Xóa
+                </button>
+              )}
+            </div>
           </div>
 
           {(from || to) && (
@@ -279,7 +327,9 @@ export default function Invoices() {
       <div className="db-grid-2" style={{ marginBottom: '1rem' }}>
         <div className="db-card">
           <div className="db-kpi-small-label">Số hóa đơn</div>
-          <div className="db-kpi-num">{loading ? '—' : invoices.length}</div>
+          <div className="db-kpi-num">
+            {loading ? '—' : filteredInvoices.length}
+          </div>
         </div>
 
         <div className="db-card">
@@ -320,7 +370,9 @@ export default function Invoices() {
               ) : pagedInvoices.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="db-empty-cell">
-                    Chưa có hóa đơn nào trong khoảng thời gian này.
+                    {search.trim()
+                      ? 'Không tìm thấy hóa đơn nào theo số điện thoại này.'
+                      : 'Chưa có hóa đơn nào trong khoảng thời gian này.'}
                   </td>
                 </tr>
               ) : (
@@ -369,7 +421,7 @@ export default function Invoices() {
 
         <div className="db-table-footer">
           <span>
-            Hiển thị {startIdx} đến {endIdx} trên {invoices.length} hóa đơn
+            Hiển thị {startIdx} đến {endIdx} trên {filteredInvoices.length} hóa đơn
           </span>
           <div className="db-pagination">
             <button
